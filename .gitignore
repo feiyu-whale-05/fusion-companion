@@ -1,19 +1,31 @@
 # 依赖与构建
 node_modules/
 dist/
+coverage/
 __pycache__/
 *.pyc
 .venv/
 
 # 运行期数据（不进 git）
+state/
+config/config.json
 *.json.bak
 *.json.bak2
 *.corrupt-*
+*.log
 .tmp/
 
 # 环境与密钥
 .env
+.env.*
+!.env.example
 *.local
+
+# 操作系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
 
 # 安装脚本生成的本地报告
 issue-report.md

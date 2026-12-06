@@ -1,5 +1,9 @@
 # Fusion Companion · 融合陪伴套件
 
+[![CI](https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/Node-%3E%3D20-339933.svg)](.nvmrc)
+
 把 12 个 DSH / AstrBot / QQ 生态的陪伴插件融合为一体：**以 DSH 为中心宿主**，同一套领域内核（身体、记忆、心情、角色、外观、语音、主动触达、OneBot 通道），分别出 DSH 主端、AstrBot 端、NapCat 端、SnowLuma 端、iOS（Fish Pocket）端五版。
 
 ## 一句话结构
@@ -84,17 +88,44 @@ fusion-companion/
 └── test/smoke.test.mjs          # 内核冒烟测试
 ```
 
+## 文档
+
+完整索引见 [docs/README.md](docs/README.md)：
+
+- 架构与分层：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- 各宿主安装：[docs/HOSTS.md](docs/HOSTS.md)
+- 跨端状态服务：[docs/STATE-SERVICE.md](docs/STATE-SERVICE.md)
+- 配置字段：[docs/CONFIG.md](docs/CONFIG.md)
+- 数据与账本：[docs/DATA.md](docs/DATA.md)
+- 故障排查：[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
+- 进度与待办：[docs/STATUS.md](docs/STATUS.md)
+
 ## 跑测试
 
 ```bash
-node test/smoke.test.mjs
+node --test test/smoke.test.mjs
+node --test test/state-service.test.mjs
+node --test test/hosts-client.test.mjs
+python3 -m py_compile hosts/astrbot/bridge.py
 ```
 
 冒烟用临时 `FUSION_HOME`，不写真实账本：建上下文、注册工具、合成注入行、走一次记忆→心情→身体的互绑链路。
+状态服务测试覆盖跨客户端读写、幂等、409、重启恢复；宿主测试覆盖 DSH/iOS 的 client 模式。
 
 ## 一键安装
 
 跨平台启动器在 `scripts/`：`install.sh`（Linux/macOS）、`install.ps1`（PowerShell）、`install.bat`（cmd）、`install.scpt` 与 `install.app`（macOS 双击）。流程：哈希校验 → 冒烟测试门禁 → 平台选择 → 安装到对应宿主；失败时可生成 Agent 修复提示词或 Issue 模板。详见 [scripts/README.md](scripts/README.md)。
+
+> ⚠️ 安装器目前是骨架：它会单独复制 `hosts/<端>`，而 DSH/iOS 入口依赖仓库里的 `../../core/`。优先把插件页指到**完整仓库**的 `hosts/dsh/`，或按 `core/`、`config/`、`hosts/` 的相对布局打包；不要直接把 `hosts/dsh` 单独拷到一个空目录。
+
+## 参与贡献
+
+- 想改代码：先读 [CONTRIBUTING.md](CONTRIBUTING.md)、[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、[docs/STATUS.md](docs/STATUS.md)。
+- 遇到问题：[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) 和 [SUPPORT.md](SUPPORT.md)。
+- 安全漏洞：不要公开提 Issue，走 [SECURITY.md](SECURITY.md)。
+- 变更记录与方向：[CHANGELOG.md](CHANGELOG.md)、[ROADMAP.md](ROADMAP.md)。
+- 作者与治理：[AUTHORS.md](AUTHORS.md)、[GOVERNANCE.md](GOVERNANCE.md)。
+- 第三方许可证：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 许可与合规
 

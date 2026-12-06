@@ -1,0 +1,40 @@
+# Changelog
+
+本文件记录用户可见的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，
+版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
+
+## [Unreleased]
+
+### Added
+
+- `fusion-state` 跨端状态服务：`/v1/state`、`/v1/tools`、`/v1/events`、`/v1/stream`，
+  以及 `/api/fusion/*` 兼容端点。
+- `StateClient`：状态缓存、离线事件队列、轮询恢复、`RemoteFusion` 包装。
+- DSH 主端和 iOS（Fish Pocket）端的 `stateService.role=client` 模式。
+- AstrBot / SnowLuma 桥接携带 `FUSION_STATE_TOKEN`。
+- Bearer token、CIDR 白名单、可选 TLS；非回环地址缺少 token/CIDR 时拒绝启动。
+- `rev` 单调递增、`eventId` 幂等、`baseRev` 冲突返回 409。
+- 文档：[docs/STATE-SERVICE.md](docs/STATE-SERVICE.md)、[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)。
+- 社区文件：CONTRIBUTING、SECURITY、SUPPORT、CODE_OF_CONDUCT、ROADMAP、THIRD_PARTY_NOTICES、Issue/PR 模板、CI。
+
+### Changed
+
+- `scripts/SHA256SUMS.txt` 重新生成，排除 `.git/`，并覆盖新增文件。
+- `docs/STATUS.md` 增加跨端状态服务 P0 状态与后续项。
+- README 增加跨端共享状态与贡献入口。
+
+### Security
+
+- 状态服务默认只监听 `127.0.0.1`；非回环监听必须显式配置 token 与 CIDR。
+- 明确 VPN 只提供网络隔离，不代替 token/TLS。
+
+## [0.1.0] - 2026-12-06
+
+### Added
+
+- 以 DSH 为中心的统一内核：body / memory / mood / persona / appearance / voice / reach / channel。
+- 14 个统一工具：6 个身体、5 个记忆、3 个心情。
+- DSH、AstrBot、NapCat、SnowLuma、iOS（Fish Pocket）五个宿主骨架。
+- 12 个上游项目的源码迁入 / 捆绑包 / 服务接缝与 `upstream/manifest.json` 溯源。
+- 本地 JSON 账本、`.bak`/`.bak2`、坏档留档与时间补推。
+- 冒烟测试 8 条、状态服务测试 8 条、宿主 client 测试 2 条。

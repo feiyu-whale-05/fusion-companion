@@ -1,0 +1,14 @@
+# 只固定需要跨平台一致的文件；不强制全仓换行，避免 vendor 上游源码产生大 diff。
+*.bat   text eol=crlf
+*.cmd   text eol=crlf
+*.ps1   text eol=crlf
+
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.zip   binary
+*.glb   binary
+*.woff  binary
+*.woff2 binary

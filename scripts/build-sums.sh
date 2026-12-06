@@ -2,7 +2,8 @@
 # 生成 scripts/SHA256SUMS.txt：列出仓内待校验源码文件及其 SHA-256。
 # 打包 / 发版前在仓库根目录运行：bash scripts/build-sums.sh
 set -u
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -n "${BASH_SOURCE[0]:-}" ]; then SELF="${BASH_SOURCE[0]}"; else SELF="$0"; fi
+SCRIPT_DIR="$(cd "$(dirname "$SELF")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$ROOT_DIR" || exit 1
 

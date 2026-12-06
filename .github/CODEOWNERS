@@ -1,0 +1,6 @@
+# 默认所有文件由维护者审阅；新增模块时在这里加更细的 owner。
+* @feiyu-whale-05
+
+/core/state/      @feiyu-whale-05
+/docs/            @feiyu-whale-05
+/hosts/           @feiyu-whale-05

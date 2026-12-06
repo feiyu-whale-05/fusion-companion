@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题（走私密渠道）
+    url: https://github.com/feiyu-whale-05/fusion-companion/security/advisories/new
+    about: 不要用公开 Issue 报告 token 泄露、越权、远程访问等安全问题
+  - name: 跨端状态服务文档
+    url: https://github.com/feiyu-whale-05/fusion-companion/blob/main/docs/STATE-SERVICE.md
+    about: VPN/端口/token/rev/409 的问题先看这里
+  - name: 故障排查
+    url: https://github.com/feiyu-whale-05/fusion-companion/blob/main/docs/TROUBLESHOOTING.md
+    about: 插件没生效、连不上、401/403/409、iOS 后台不同步

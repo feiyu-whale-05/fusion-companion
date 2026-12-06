@@ -16,7 +16,7 @@
 - [ ] **状态 WAL**：`events.jsonl` 从审计日志升级为快照 + 重放，消除「状态已写、事件未写」窗口。
 - [x] AstrBot / SnowLuma 切 `/v1/events`（eventId 已用；`baseRev` 重放待补）。
 - [ ] **reach 广播**：服务端按设备路由 `reach:deliver`，避免多端重复开口。
-- [x] iOS 队列持久化（`state-client/<device>.queue.json`）；前台补推/断网重连已验证，后台恢复待真机。
+- [x] iOS 队列持久化（`state-client/*.queue.json`）；前台补推/断网重连已验证，后台恢复待真机。
 - [ ] **DSH 真机联调**：真实 profile 里的 `tools.register`、`systemPrompt.context`、Web 路由签名。
 - [ ] **vendor 引擎接线**：先接 `soma` / `zones`，再扩到 ledger / evolving / palace。
 

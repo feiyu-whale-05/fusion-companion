@@ -136,7 +136,7 @@ reach.schedule / channel.inbound / tool
 
 - `StateClient` 在工具/事件网络失败时把事件放进本地队列；轮询恢复后 `flush()`。
 - 工具调用如果离线，会明确报错而不是假装成功；只有事件会排队。
-- iOS 的离线队列持久化到 `state-client/<device>.queue.json`；重启/断网后继续保留，`init` 或轮询恢复时自动 flush。
+- iOS 的离线队列持久化到与缓存同目录的 `*.queue.json`（如 `state-client/dsh-default.queue.json`）；重启/断网后继续保留，`init` 或轮询恢复时自动 flush。
 
 ## 6. VPN / 网络示例
 

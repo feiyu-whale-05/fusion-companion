@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Python bridge syntax
+        run: python3 -m py_compile hosts/astrbot/bridge.py
+
+      - name: Core smoke
+        run: node --test test/smoke.test.mjs
+
+      - name: State service
+        run: node --test test/state-service.test.mjs
+
+      - name: Host client
+        run: node --test test/hosts-client.test.mjs
+
+      - name: Checksum manifest
+        run: sha256sum -c scripts/SHA256SUMS.txt

@@ -1,8 +1,4 @@
-# 只固定需要跨平台一致的文件；不强制全仓换行，避免 vendor 上游源码产生大 diff。
-*.bat   text eol=crlf
-*.cmd   text eol=crlf
-*.ps1   text eol=crlf
-
+# 只标记二进制；不强制换行，避免 checkout 后与 SHA256SUMS 不一致。
 *.png   binary
 *.jpg   binary
 *.jpeg  binary

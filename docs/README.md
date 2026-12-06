@@ -1,5 +1,7 @@
 # 文档索引
 
+在线介绍页（中英双语）：<https://feiyu-whale-05.github.io/fusion-companion/>
+
 | 文档 | 内容 |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 分层、事件总线、注入、工具面、状态服务位置 |

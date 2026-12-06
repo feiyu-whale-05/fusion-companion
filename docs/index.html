@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fusion Companion · 融合陪伴套件</title>
+  <meta name="description" content="把 12 个 DSH / AstrBot / QQ 陪伴插件融合成一套内核，出 DSH、AstrBot、NapCat、SnowLuma、iOS 五端。Fuse 12 companion plugins into one kernel with five hosts.">
+  <meta name="theme-color" content="#070b16">
+  <meta property="og:title" content="Fusion Companion · 融合陪伴套件">
+  <meta property="og:description" content="12 个上游、5 个宿主、1 套内核：身体、记忆、心情、角色、外观、语音、主动触达、通道，以及可跨端共享的 fusion-state。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://feiyu-whale-05.github.io/fusion-companion/">
+  <link rel="canonical" href="https://feiyu-whale-05.github.io/fusion-companion/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1222'/%3E%3Cpath d='M14 38c8 0 8-10 16-10s8 10 16 10 8-6 8-6v8c-6 0-8 6-16 6s-8-10-16-10-8 6-8 6z' fill='%235eead4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="Fusion Companion">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M3 14c3 0 3-4 6-4s3 4 6 4 3-3 3-3v3c-2 0-3 3-6 3s-3-4-6-4-3 3-3 3z" fill="#5eead4"/><circle cx="18" cy="8" r="1.4" fill="#60a5fa"/></svg>
+        </span>
+        <span>Fusion Companion</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#about" data-zh>概览</a><a href="#about" data-en>About</a>
+        <a href="#architecture" data-zh>架构</a><a href="#architecture" data-en>Architecture</a>
+        <a href="#hosts" data-zh>宿主</a><a href="#hosts" data-en>Hosts</a>
+        <a href="#state" data-zh>状态服务</a><a href="#state" data-en>State service</a>
+        <a href="#docs" data-zh>文档</a><a href="#docs" data-en>Docs</a>
+      </nav>
+      <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">EN</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="wrap">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>
+          <span data-zh>实验性融合骨架 · P0</span><span data-en>Experimental fusion scaffold · P0</span>
+        </p>
+        <h1 id="hero-title">
+          <span data-zh>把 12 个陪伴插件，<br>融合成<span class="grad">一个她</span></span>
+          <span data-en>Fuse 12 companion plugins<br>into <span class="grad">one shared her</span></span>
+        </h1>
+        <p class="lede">
+          <span data-zh>以 DSH 为中心的陪伴智能体内核：身体、记忆、心情、角色、外观、语音、主动触达、通道，一套内核出五端；再加一个可跨端共享的 fusion-state。</span>
+          <span data-en>One DSH-centric companion kernel for body, memory, mood, persona, appearance, voice, proactive reach and channels — five hosts on one core, plus a shareable fusion-state.</span>
+        </p>
+        <div class="hero-actions">
+          <a class="btn primary" href="https://github.com/feiyu-whale-05/fusion-companion">
+            <span data-zh>打开 GitHub 仓库</span><span data-en>Open GitHub repo</span>
+          </a>
+          <a class="btn" href="#quickstart"><span data-zh>快速开始</span><span data-en>Quick start</span></a>
+          <a class="btn" href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/docs/STATE-SERVICE.md">
+            <span data-zh>跨端状态服务</span><span data-en>State service docs</span>
+          </a>
+        </div>
+        <div class="stats" aria-label="Project stats">
+          <div class="stat"><b>12</b><span data-zh>上游插件</span><span data-en>upstream projects</span></div>
+          <div class="stat"><b>5</b><span data-zh>宿主端</span><span data-en>hosts</span></div>
+          <div class="stat"><b>14</b><span data-zh>统一工具</span><span data-en>unified tools</span></div>
+          <div class="stat"><b>1</b><span data-zh>套内核</span><span data-en>shared kernel</span></div>
+        </div>
+      </section>
+
+      <section id="about" aria-labelledby="about-title">
+        <div class="section-head">
+          <h2 id="about-title"><span data-zh>它是什么</span><span data-en>What it is</span></h2>
+          <p><span data-zh>不是又一个插件，而是把已有插件拆开、收成一层可复用的内核。</span><span data-en>Not another plugin — a reusable kernel extracted from existing ones.</span></p>
+        </div>
+        <div class="two-col">
+          <div class="panel pad copy">
+            <p class="kicker">Fusion, not a fork</p>
+            <p>
+              <span data-zh><strong>Fusion Companion</strong> 把 12 个 DSH / AstrBot / QQ 生态的陪伴插件融合为一体：身体（soma、十二格、器官、体感）、记忆（账本、演化、宫殿）、心情（模型判定、九维）、角色、外观、语音、主动触达、OneBot 通道。</span>
+              <span data-en><strong>Fusion Companion</strong> merges 12 DSH / AstrBot / QQ companion projects: body (soma, body-clock, organs, interoception), memory (ledger, evolving, palace), mood (model judge, nine dimensions), persona, appearance, voice, proactive reach and OneBot channels.</span>
+            </p>
+            <p>
+              <span data-zh>它不 fork DSH，也不替代上游；宿主适配放在 <code>hosts/</code>，领域逻辑放在 <code>core/</code>，大体积素材以 bundle 或 service 的方式接进来。</span>
+              <span data-en>It does not fork DSH or replace upstreams. Host adapters live in <code>hosts/</code>, domain logic in <code>core/</code>; large assets stay as bundles or services.</span>
+            </p>
+            <ul class="list">
+              <li><span data-zh>自研部分 MIT；上游许可证逐个保留（含 AGPL / GPL / 自有许可）。</span><span data-en>Own code is MIT; upstream licenses are kept (AGPL / GPL / custom).</span></li>
+              <li><span data-zh>核心零依赖，纯 Node ESM；不 import 任何 DSH 符号。</span><span data-en>Zero-dependency Node ESM core; no DSH imports inside <code>core/</code>.</span></li>
+              <li><span data-zh>状态默认只落本机，跨端共享要显式开 fusion-state。</span><span data-en>State stays local by default; sharing is opt-in via fusion-state.</span></li>
+            </ul>
+          </div>
+          <div class="panel diagram" aria-label="Architecture overview">
+            <div class="diagram-core">
+              <b>core/</b>
+              <span data-zh>与宿主无关的统一内核</span><span data-en>host-agnostic kernel</span>
+            </div>
+            <div class="diagram-domains">
+              <div class="domain" data-zh>身体</div><div class="domain" data-en>body</div>
+              <div class="domain" data-zh>记忆</div><div class="domain" data-en>memory</div>
+              <div class="domain" data-zh>心情</div><div class="domain" data-en>mood</div>
+              <div class="domain" data-zh>角色</div><div class="domain" data-en>persona</div>
+              <div class="domain" data-zh>外观</div><div class="domain" data-en>appearance</div>
+              <div class="domain" data-zh>语音</div><div class="domain" data-en>voice</div>
+              <div class="domain" data-zh>触达</div><div class="domain" data-en>reach</div>
+              <div class="domain" data-zh>通道</div><div class="domain" data-en>channel</div>
+            </div>
+            <div class="diagram-arrow" aria-hidden="true">↓</div>
+            <div class="hosts-row">
+              <div class="host-chip">DSH<small>Cordis bundle</small></div>
+              <div class="host-chip">AstrBot<small>Python Star</small></div>
+              <div class="host-chip">NapCat<small>OneBot v11</small></div>
+              <div class="host-chip">SnowLuma<small>TS + MCP</small></div>
+              <div class="host-chip">iOS<small>Fish Pocket</small></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="features" aria-labelledby="features-title">
+        <div class="section-head">
+          <h2 id="features-title"><span data-zh>核心能力</span><span data-en>What's inside</span></h2>
+          <p><span data-zh>八个域，统一工具表与注入分段；任何外部依赖失败只降级，不炸链路。</span><span data-en>Eight domains, one tool table and injection sections; failures degrade instead of throwing.</span></p>
+        </div>
+        <div class="cards">
+          <article class="card"><span class="tag">body</span><h3 data-zh>会累的身体</h3><h3 data-en>A body that tires</h3><p data-zh>42 皮肤分区、十二格、器官仿真、欲望与距离；工具参数是牛顿、摄氏度、cm/s，不是“疼”。</p><p data-en>42 skin zones, 12 body zones, organ simulation, desire and distance; arguments are newtons, °C and cm/s — never “pain”.</p></article>
+          <article class="card"><span class="tag">memory</span><h3 data-zh>会淡的记忆</h3><h3 data-en>Memory that fades</h3><p data-zh>只增不改的账本、四路激活度、思量链、转识成智；证据来源与冲突更新分开记。</p><p data-en>Append-only ledger, four-signal activation, reflection chains and insight distillation; evidence and conflict updates stay separate.</p></article>
+          <article class="card"><span class="tag">mood</span><h3 data-zh>会起伏的心情</h3><h3 data-en>Mood that moves</h3><p data-zh>每轮模型判定 + 置信门槛；一次变化只说一次；低置信只记后台，不借她的嘴。</p><p data-en>Per-turn model judge with a confidence floor; each change is announced once, low-confidence stays backstage.</p></article>
+          <article class="card"><span class="tag">hosts</span><h3 data-zh>五个宿主</h3><h3 data-en>Five hosts</h3><p data-zh>DSH 主端、AstrBot、NapCat、SnowLuma、iOS（Fish Pocket）；工具名与注入口径对齐。</p><p data-en>DSH primary, AstrBot, NapCat, SnowLuma and iOS (Fish Pocket); tool names and injection semantics are aligned.</p></article>
+          <article class="card"><span class="tag">state</span><h3 data-zh>跨端共享状态</h3><h3 data-en>Shared state</h3><p data-zh>fusion-state：rev、eventId 幂等、baseRev 409、Bearer/CIDR；VPN 由你提供，项目不实现 VPN。</p><p data-en>fusion-state: rev, eventId idempotency, baseRev 409, Bearer/CIDR. You bring the VPN; the project does not implement one.</p></article>
+          <article class="card"><span class="tag">privacy</span><h3 data-zh>本机优先</h3><h3 data-en>Local-first</h3><p data-zh>JSON 账本、.bak/.bak2、坏档留档、时间补推；默认不联网、不上报使用数据。</p><p data-en>JSON ledgers, .bak/.bak2, corrupt archives and time catch-up; no telemetry by default.</p></article>
+        </div>
+      </section>
+
+      <section id="hosts" aria-labelledby="hosts-title">
+        <div class="section-head">
+          <h2 id="hosts-title"><span data-zh>五个宿主</span><span data-en>Five hosts</span></h2>
+          <p><span data-zh>同一个她，不同入口；成熟度不一样，先读 STATUS 再选。</span><span data-en>Same her, different doors. Maturity differs — read STATUS first.</span></p>
+        </div>
+        <div class="hosts-grid">
+          <div class="host-card"><b>DSH</b><span>Cordis bundle</span><p data-zh>主端：工具、注入、Web 路由、事件钩子。</p><p data-en>Primary: tools, injection, web routes, event hooks.</p><span class="status ok" data-zh>主端</span><span class="status ok" data-en>primary</span></div>
+          <div class="host-card"><b>AstrBot</b><span>Python Star</span><p data-zh>桥接本地/远端内核；不可达时降级到 Python 心情模块。</p><p data-en>Bridges local/remote core; falls back to Python mood modules.</p><span class="status wip" data-zh>骨架</span><span class="status wip" data-en>skeleton</span></div>
+          <div class="host-card"><b>NapCat</b><span>OneBot v11</span><p data-zh>独立进程；私聊白名单、群仅 @、@ 后开窗。</p><p data-en>Standalone process; private whitelist, group @-only, post-@ window.</p><span class="status ok" data-zh>联调通过</span><span class="status ok" data-en>integrated</span></div>
+          <div class="host-card"><b>SnowLuma</b><span>TS + MCP</span><p data-zh>TS 插件 + MCP 工具镜像；SDK 版本待对齐。</p><p data-en>TS plugin + MCP tool mirror; SDK alignment pending.</p><span class="status wip" data-zh>骨架</span><span class="status wip" data-en>skeleton</span></div>
+          <div class="host-card"><b>iOS</b><span>Fish Pocket</span><p data-zh>纯 JS 插件，沙盒/无 fork/后台受限；待真机联调。</p><p data-en>Pure JS plugin for sandboxed, no-fork, background-limited iOS; device test pending.</p><span class="status wip" data-zh>骨架</span><span class="status wip" data-en>skeleton</span></div>
+        </div>
+      </section>
+
+      <section id="state" aria-labelledby="state-title">
+        <div class="section-head">
+          <h2 id="state-title"><span data-zh>跨端共享状态</span><span data-en>Shared state across hosts</span></h2>
+          <p><span data-zh>一个独立进程，唯一写入口；只监听你给的 host:port，不实现 VPN。</span><span data-en>One process, one writer. It only listens on the host:port you give it — no VPN implementation.</span></p>
+        </div>
+        <div class="two-col">
+          <div class="panel pad">
+            <p class="kicker">fusion-state</p>
+            <pre class="code"><span class="c"># server（WireGuard / Tailscale 接口地址）</span>
+FUSION_STATE_TOKEN='…' \
+  node scripts/state-service.mjs \
+  --host 10.8.0.1 --port 12742 \
+  --allow 10.8.0.0/24</pre>
+            <p data-zh style="color:var(--muted);font-size:13.5px;margin:12px 0 0">客户端把 <code>stateService.client.serverUrl</code> 指到 <code>10.8.0.1:12742</code>；token 放 <code>FUSION_STATE_TOKEN</code>。VPN 自己的 ListenPort 在 VPN 配置里。</p>
+            <p data-en style="color:var(--muted);font-size:13.5px;margin:12px 0 0">Point <code>stateService.client.serverUrl</code> at <code>10.8.0.1:12742</code>; put the token in <code>FUSION_STATE_TOKEN</code>. The VPN's own ListenPort belongs in the VPN config.</p>
+          </div>
+          <div class="panel pad">
+            <ul class="list" style="margin-top:0">
+              <li><span data-zh>rev 单调递增；eventId 幂等；baseRev 冲突返回 409。</span><span data-en>Monotonic rev; eventId idempotency; 409 on stale baseRev.</span></li>
+              <li><span data-zh>非回环监听必须 Bearer token + CIDR；否则启动器拒绝。</span><span data-en>Non-loopback requires Bearer + CIDR, or the launcher refuses to start.</span></li>
+              <li><span data-zh>可选 TLS；也可以交给 Caddy / nginx / Tunnel。</span><span data-en>Optional TLS, or terminate it at Caddy / nginx / a Tunnel.</span></li>
+              <li><span data-zh>iOS 只在前台同步；后台挂起期间不保持连接。</span><span data-en>iOS syncs in the foreground only; no long-lived connection in the background.</span></li>
+            </ul>
+          </div>
+        </div>
+        <div class="note" style="margin-top:14px">
+          <span aria-hidden="true">⚠</span>
+          <span><strong data-zh>不要直接把 12742 暴露公网。</strong><strong data-en>Do not expose 12742 directly to the internet.</strong>
+          <span data-zh>远程用 VPN 或 Cloudflare Tunnel/反代，并加 TLS；VPN 只提供网络隔离，不代替 token。</span>
+          <span data-en>Use a VPN or Cloudflare Tunnel/reverse proxy with TLS. A VPN gives network isolation, not authentication.</span></span>
+        </div>
+      </section>
+
+      <section id="quickstart" aria-labelledby="quickstart-title">
+        <div class="section-head">
+          <h2 id="quickstart-title"><span data-zh>快速开始</span><span data-en>Quick start</span></h2>
+          <p><span data-zh>先跑冒烟，再选宿主；不要一上来就装进真 profile。</span><span data-en>Run the smoke test first, then pick a host. Don't install into a real profile blindly.</span></p>
+        </div>
+        <div class="two-col">
+          <div class="panel pad">
+            <p class="kicker">local check</p>
+            <pre class="code">git clone https://github.com/feiyu-whale-05/fusion-companion.git
+cd fusion-companion
+
+node --test test/smoke.test.mjs
+node --test test/state-service.test.mjs
+node --test test/hosts-client.test.mjs</pre>
+            <p data-zh style="color:var(--muted);font-size:13px;margin:12px 0 0">内核零依赖，不需要 <code>npm install</code>；Node ≥ 20，推荐 22。</p>
+            <p data-en style="color:var(--muted);font-size:13px;margin:12px 0 0">The core is dependency-free; no <code>npm install</code> needed. Node ≥ 20, 22 recommended.</p>
+          </div>
+          <div class="panel pad">
+            <p class="kicker">DSH host</p>
+            <p data-zh style="margin:0 0 8px;color:var(--muted);font-size:14px">在 DSH 插件页「添加插件」，指向完整仓库的 <code>hosts/dsh/</code>，重启一次。不要只拷 <code>hosts/dsh</code> 到空目录——入口依赖 <code>../../core/</code>。</p>
+            <p data-en style="margin:0 0 8px;color:var(--muted);font-size:14px">In DSH's plugin page, point “Add plugin” at <code>hosts/dsh/</code> inside the full repo, then restart. Don't copy only <code>hosts/dsh</code> into an empty directory — the entry imports <code>../../core/</code>.</p>
+            <ul class="list" style="margin-top:10px">
+              <li><span data-zh>iOS（Fish Pocket）：<code>hosts/ios/</code> + patch 条目。</span><span data-en>iOS (Fish Pocket): <code>hosts/ios/</code> + patch entry.</span></li>
+              <li><span data-zh>AstrBot / NapCat / SnowLuma 见 HOSTS.md。</span><span data-en>AstrBot / NapCat / SnowLuma: see HOSTS.md.</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="status" aria-labelledby="status-title">
+        <div class="section-head">
+          <h2 id="status-title"><span data-zh>诚实的状态</span><span data-en>Honest status</span></h2>
+          <p><span data-zh>这是实验性融合骨架，不是成熟产品；先看 STATUS 再决定是否适合你。</span><span data-en>This is an experimental fusion scaffold, not a polished product. Read STATUS before adopting it.</span></p>
+        </div>
+        <div class="note">
+          <span aria-hidden="true">⚠</span>
+          <span>
+            <strong data-zh>部分 vendor 引擎还没接完。</strong><strong data-en>Some vendor engines are not wired yet.</strong>
+            <span data-zh>门面目前主要走内置最小状态；DSH 真机、SnowLuma SDK、iOS 真机、安装脚本都还有待办。跨端状态服务是 P0，事件日志还不是完整 WAL。</span>
+            <span data-en>Facades currently use a minimal built-in state. DSH device integration, SnowLuma SDK, iOS device testing and the installer are still pending. The state service is P0; the event log is not a full WAL yet.</span>
+          </span>
+        </div>
+      </section>
+
+      <section id="docs" aria-labelledby="docs-title">
+        <div class="section-head">
+          <h2 id="docs-title"><span data-zh>文档</span><span data-en>Documentation</span></h2>
+          <p><span data-zh>从架构到故障排查；全部在仓库里。</span><span data-en>From architecture to troubleshooting — all in the repo.</span></p>
+        </div>
+        <div class="docs-grid">
+          <a class="doc-link" href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/docs/ARCHITECTURE.md"><b data-zh>架构</b><b data-en>Architecture</b><span data-zh>分层、事件总线、注入、工具面</span><span data-en>Layers, event bus, injection, tools</span></a>
+          <a class="doc-link" href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/docs/HOSTS.md"><b data-zh>宿主契约</b><b data-en>Host contracts</b><span data-zh>五端安装与接缝</span><span data-en>Install and seams for five hosts</span></a>
+          <a class="doc-link" href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/docs/STATE-SERVICE.md"><b data-zh>状态服务</b><b data-en>State service</b><span data-zh>协议、鉴权、VPN 示例、限制</span><span data-en>Protocol, auth, VPN examples, limits</span></a>
+          <a class="doc-link" href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/docs/CONFIG.md"><b data-zh>配置</b><b data-en>Configuration</b><span data-zh>modules / inject / hosts / stateService</span><span data-en>modules / inject / hosts / stateService</span></a>
+          <a class="doc-link" href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/docs/DATA.md"><b data-zh>数据与账本</b><b data-en>Data & ledgers</b><span data-zh>目录、字段、存档纪律</span><span data-en>Layout, fields, persistence rules</span></a>
+          <a class="doc-link" href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/docs/TROUBLESHOOTING.md"><b data-zh>故障排查</b><b data-en>Troubleshooting</b><span data-zh>插件没生效、401/403/409、iOS 后台</span><span data-en>Plugin not loading, 401/403/409, iOS background</span></a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>
+        <span data-zh>自研部分 MIT · 上游许可证各自保留 · 实验性项目，不构成医疗建议</span>
+        <span data-en>Own code MIT · upstream licenses retained · experimental, not medical advice</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/feiyu-whale-05/fusion-companion">GitHub</a>
+        <a href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/THIRD_PARTY_NOTICES.md" data-zh>第三方许可证</a>
+        <a href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/THIRD_PARTY_NOTICES.md" data-en>Third-party notices</a>
+        <a href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/SECURITY.md" data-zh>安全</a>
+        <a href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/SECURITY.md" data-en>Security</a>
+        <a href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/CONTRIBUTING.md" data-zh>参与贡献</a>
+        <a href="https://github.com/feiyu-whale-05/fusion-companion/blob/main/CONTRIBUTING.md" data-en>Contributing</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var root = document.documentElement
+      var btn = document.getElementById('langToggle')
+      function apply(lang) {
+        root.dataset.lang = lang
+        root.lang = lang === 'zh' ? 'zh-CN' : 'en'
+        btn.textContent = lang === 'zh' ? 'EN' : '中文'
+      }
+      try {
+        var saved = localStorage.getItem('fusion-lang')
+        if (saved === 'en' || saved === 'zh') apply(saved)
+      } catch (e) { /* ignore */ }
+      btn.addEventListener('click', function () {
+        var next = root.dataset.lang === 'zh' ? 'en' : 'zh'
+        apply(next)
+        try { localStorage.setItem('fusion-lang', next) } catch (e) { /* ignore */ }
+      })
+    })()
+  </script>
+</body>
+</html>

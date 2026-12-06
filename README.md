@@ -3,6 +3,7 @@
 [![CI](https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/Node-%3E%3D20-339933.svg)](.nvmrc)
+[![Pages](https://img.shields.io/badge/Pages-online-5eead4.svg)](https://feiyu-whale-05.github.io/fusion-companion/)
 
 把 12 个 DSH / AstrBot / QQ 生态的陪伴插件融合为一体：**以 DSH 为中心宿主**，同一套领域内核（身体、记忆、心情、角色、外观、语音、主动触达、OneBot 通道），分别出 DSH 主端、AstrBot 端、NapCat 端、SnowLuma 端、iOS（Fish Pocket）端五版。
 
@@ -89,6 +90,8 @@ fusion-companion/
 ```
 
 ## 文档
+
+在线介绍页：[feiyu-whale-05.github.io/fusion-companion](https://feiyu-whale-05.github.io/fusion-companion/)
 
 完整索引见 [docs/README.md](docs/README.md)：
 

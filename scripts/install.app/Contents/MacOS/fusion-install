@@ -1,0 +1,18 @@
+#!/bin/bash
+# .app 可执行入口：定位仓库根目录后调用 install.sh。
+# 目录约定：本仓内 install.app 位于 scripts/install.app，故根目录回退三级。
+DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "$DIR/../../.." && pwd)"
+
+if [ ! -f "$ROOT/scripts/install.sh" ]; then
+  osascript -e 'display dialog "找不到 Fusion Companion 仓库根目录，请从仓库内的 scripts/install.app 启动。" buttons {"好"} default button 1 with icon stop'
+  exit 1
+fi
+
+# 在 Terminal 里跑，保留交互式菜单；结束后弹一个结果提示。
+osascript <<APPLESCRIPT
+tell application "Terminal"
+	activate
+	do script "/bin/bash '$ROOT/scripts/install.sh'; echo; read -r -p '按回车退出…' _"
+end tell
+APPLESCRIPT

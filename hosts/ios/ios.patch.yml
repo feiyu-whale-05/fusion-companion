@@ -1,0 +1,9 @@
+# iOS overlay：把融合套件插进 Fish Pocket 引擎的插件栈。
+# 口径对齐 engine/ios.patch.yml：insert 一条 {id, name}，name 指向插件入口。
+# 放入 Fish Pocket 工程时，把本文件条目合并进 engine/ios.patch.yml，
+# 或作为 profile 层 patch 由插件管理器装载。
+- insert:
+    - id: fusion-companion-ios
+      name: ./plugins/fusion-companion-ios/index.mjs
+      config:
+        enabled: true

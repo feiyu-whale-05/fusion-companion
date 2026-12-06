@@ -1,0 +1,45 @@
+# 融合进度与接入状态
+
+## 已落地（本仓内可运行/可校验）
+
+| 层 | 内容 | 状态 |
+| --- | --- | --- |
+| 公共内核 | 路径/存档备份/时间补推/事件总线/统一事件模型/配置热加载 | ✅ 完成，冒烟测试通过 |
+| 身体门面 | 四引擎聚合：注入行、事件入口、六个统一身体工具、距离/八维落账 | ✅ 完成 |
+| 记忆门面 | 账本/思量链/转识成智/召回排序；五个记忆工具；外部服务接缝 | ✅ 完成 |
+| 心情门面 | 模型判定入库（置信门槛/只说一次）、七维、念头、约定；三个心情工具 | ✅ 完成 |
+| 角色/外观/语音/触达/通道门面 | 人设卡、外观状态与待办、TTS/STT 抽象、唤醒池与静默窗、OneBot 群策略 | ✅ 完成 |
+| 工具注册表 | 跨端同名同义，DSH/NapCat/SnowLuma 三侧调度打通 | ✅ 完成 |
+| DSH 主端 | `apply(ctx)` 挂载工具/注入/路由/事件；cordis patch；面板客户端 | ✅ 骨架完成，契约对齐上游 |
+| AstrBot 端 | Star 壳 + HTTP 桥接 + 本地降级；fish-heart Python 模块迁入 | ✅ 骨架完成 |
+| NapCat 端 | 独立 OneBot v11 客户端 + 内核 HTTP 服务（state/tools/inbound/judge/reach） | ✅ 联调通过 |
+| SnowLuma 端 | TS 插件 + MCP 工具镜像 + 内核客户端 | ✅ 骨架完成，待按所装 SDK 版本对齐装饰器 |
+| iOS 端（Fish Pocket） | 纯 JS 插件入口 + patch 条目 + 可选原生接缝；复用 DSH 工具/注入/路由 | ✅ 骨架完成，待真机/自编译引擎联调 |
+| 一键安装脚本 | sh/ps1/bat/scpt/app；哈希校验门禁 + 冒烟门禁 + 修复提示词/Issue 模板 + 平台选择 | ✅ 骨架完成，Windows/macOS 待真机验证 |
+| 溯源清单 | 12 仓 + iOS 宿主平台 → 模块/许可证/路径/工具对照 | ✅ 完成 |
+
+## 源码迁入 vendor（保留上游实现）
+
+- 身体：dsh-soma 引擎与 26 通道；universal-body-clock 引擎/常数/多语言；shihai dsh-body
+- 记忆：shihai 纯函数核（memory/activation/search/fast/emotion/intent/fit/protocol）；mnemosyne src；dafeiyu 记忆宫殿
+- 心情：feiyu-mood 判定库；fish-heart 15 个 Python 模块
+- 通道/触达/语音：shihai qq-bridge、dsh-reach；dafeiyu speech 系列
+
+## 捆绑包对接（源码不内嵌，需在宿主端挂载上游包）
+
+| 上游 | 体量 | 融合侧已留接缝 | 待办 |
+| --- | --- | --- | --- |
+| dsh-her | 桌面/壁纸/语音/皮肤素材 | 工作档位、主动开口、夜间免打扰、人设音色对齐 | DSH 端随 patch 挂载上游包；Electron 体不重打包 |
+| dsh-pet | 100+ 动画素材/物理渲染 | 多开开关、状态联动、待办、睡觉/碎碎念开关 | 挂载上游包；素材生成链沿用上游 |
+| dsh-body | 56 份器官参数/420 参数 | 器官事件入口、多身体绑定位、开关 | 挂载上游包；参数文件不内嵌 |
+| dsh-nexttavern | 近 3000 文件酒馆前端 | 卡/世界书状态与记忆门面互通；注入分段并存 | 作为可选伴侣包挂载；GPL-3.0 随包遵守 |
+| memory-brain | Python 独立记忆服务 | HTTP 接缝 `core/memory/service/external.js` | 按上游文档起服务，配 externalService.baseUrl/token |
+
+## 后续建议
+
+1. **DSH 实机联调**：把 `hosts/dsh/` 挂进真实 DSH profile，核对 `tools.register`、`systemPrompt.context` 顺序与 Web 路由在当前宿主版本的签名。
+2. **vendor 引擎接线**：当前门面用内置最小状态兜底；逐步把 soma/zones/ledger 等 vendor 引擎的 `load/save/inject/handleEvent` 接到门面适配器契约（见 `core/body/facade.js` 注释的适配器接口）。
+3. **SnowLuma SDK 对齐**：按安装的 `@snowluma/sdk` 版本替换 `src/sdk-types.ts` 与 `setup(sdk)` 注册函数。
+4. **iOS 真机联调**：在 Fish Pocket 自编译引擎里装载 `hosts/ios/`，核对 `tools.register`/`systemPrompt.context` 签名与 `/api/fusion-ios/*` 路由；确认 `DSH_IOS_DATA` 落盘与原生 addon 探测。
+5. **AstrBot 降级路径**：桥接不可达时，把 `modules/` 里的念头/约定/梦/早安模块接到 `MoodFacade` 的 Python 对等状态。
+6. **许可证合规**：分发前复核 AGPL/GPL/自有许可组件的打包与披露要求（见 `LICENSE` 与 `upstream/manifest.json`）。

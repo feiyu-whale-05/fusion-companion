@@ -1,0 +1,103 @@
+"""
+融合陪伴套件 · AstrBot 端入口。
+
+职责：
+  1. 收 AstrBot 事件 → 翻译成统一入站消息 → 交 CoreBridge
+  2. 把内核注入段拼进本轮上下文（走消息末尾 / context，不改 system_prompt，保前缀缓存）
+  3. 一轮结束后把对话交给心情判定；主动触达由桥接侧调度
+
+设计原则（沿用上游 fish_heart）：
+  - 不建第二套记忆，不 import 其它插件模块，不改写已有记忆数据
+  - 注入钩子只做追加，不覆盖别人的内容
+  - 任何外部依赖（LLM / 桥接 / 历史）失败只降级、不抛错
+"""
+from __future__ import annotations
+
+import asyncio
+from typing import Any
+
+from astrbot.api import logger
+from astrbot.api.event import AstrMessageEvent, filter
+from astrbot.api.message_components import Plain
+from astrbot.api.star import Context, Star, register
+from astrbot.core.message.message_event_result import MessageChain
+
+from .bridge import CoreBridge
+
+
+@register(
+    "fusion_companion",
+    "融合陪伴套件",
+    "身体 / 记忆 / 心情 / 角色统一内核的 AstrBot 适配",
+    "0.1.0",
+)
+class FusionCompanion(Star):
+    def __init__(self, context: Context):
+        super().__init__(context)
+        self.bridge = CoreBridge()
+        self._local_modules: dict[str, Any] = {}
+
+    # ---------- 本地降级模块懒加载（移植自 fish_heart） ----------
+    def _load_local(self, name: str):
+        if name in self._local_modules:
+            return self._local_modules[name]
+        try:
+            import importlib
+            mod = importlib.import_module(f".modules.{name}", __package__)
+            self._local_modules[name] = mod
+            return mod
+        except Exception as err:  # 兜底：缺模块不阻塞主链路
+            logger.warning(f"[fusion] 本地模块 {name} 加载失败：{err}")
+            return None
+
+    # ---------- 消息入口 ----------
+    @filter.on_message()
+    async def on_message(self, event: AstrMessageEvent):
+        text = self._event_text(event)
+        if not text:
+            return
+
+        msg = {
+            "sessionId": event.session_id,
+            "channel": "astrbot",
+            "senderId": str(event.get_sender_id()),
+            "senderName": event.get_sender_name() or "",
+            "groupId": event.get_group_id() or None,
+            "text": text,
+            "atMe": self._at_me(event),
+            "whisper": not event.is_group_message(),
+        }
+
+        result = await asyncio.to_thread(self.bridge.accept_inbound, msg)
+        injection = result.get("injection") or ""
+
+        # 心境注记挂到本轮消息末尾（不改 system_prompt，保前缀缓存）
+        if injection:
+            event.chain_result([Plain(f"\n（{injection}）")])
+
+        # 一轮结束后交心情判定；这里只递上下文，判定口径在内核侧
+        await asyncio.to_thread(
+            self.bridge.apply_judge,
+            {"source": "user", "userText": text, "confidence": 1.0},
+        )
+
+    # ---------- 工具/命令：看快照 ----------
+    @filter.command("fusion_state")
+    async def fusion_state(self, event: AstrMessageEvent):
+        snap = await asyncio.to_thread(self.bridge.snapshot)
+        await event.reply(MessageChain([Plain(str(snap)[:500])]))
+
+    # ---------- 工具 ----------
+    @staticmethod
+    def _event_text(event: AstrMessageEvent) -> str:
+        try:
+            return event.message_str or ""
+        except Exception:
+            return ""
+
+    @staticmethod
+    def _at_me(event: AstrMessageEvent) -> bool:
+        try:
+            return bool(event.is_at_or_mention())
+        except Exception:
+            return False

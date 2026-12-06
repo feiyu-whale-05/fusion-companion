@@ -1,0 +1,18 @@
+name: fusion_companion
+display_name: 融合陪伴套件
+short_desc: 身体 / 记忆 / 心情 / 角色统一内核的 AstrBot 端适配
+desc: |
+  融合套件的 AstrBot 版本：与 DSH 主端共用同一套领域模型（身体状态、记忆账本、心情判断、角色人设、主动触达）。
+  默认通过本地桥接服务调用统一内核；桥接不可达时降级到内置 Python 心情/念头模块（移植自 fish_heart）。
+  不建第二套记忆、不改写已有记忆数据。
+version: 0.1.0
+author: fusion
+repo: "https://github.com/your-org/fusion-companion"
+astrbot_version: ">=4.24.2"
+support_platforms:
+  - aiocqhttp
+tags:
+  - 情绪
+  - 拟人
+  - 记忆
+  - 主动说话

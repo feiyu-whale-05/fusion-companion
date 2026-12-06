@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "note": "融合套件溯源清单。每条记录上游仓库、许可证、归入的统一模块、集成方式与落盘位置。vendored=源码迁入本仓 vendor 目录；bundle=大体积自包含包，以挂载清单 + 事件胶水接入，源码保留在上游；service=独立服务经 HTTP 接入。",
+  "upstreams": [
+    {
+      "id": "dsh-soma",
+      "repo": "https://github.com/Tlr18348452080-hub/dsh-soma",
+      "license": "MIT",
+      "domain": "body",
+      "module": "core/body/soma",
+      "role": "微分方程身体引擎：触觉/温度/内脏/激素/昼夜/残留记忆；纯 Node ESM 零依赖",
+      "integration": "vendored",
+      "vendoredPaths": ["core/body/soma/vendor/"],
+      "tools": ["soma_do", "soma_note（经统一 body_* 门面暴露）"]
+    },
+    {
+      "id": "universal-body-clock",
+      "repo": "https://github.com/zxhahhhh/universal-body-clock",
+      "license": "MIT",
+      "domain": "body",
+      "module": "core/body/zones",
+      "role": "十二格/八维/欲望/情绪余温/距离记账；六工具",
+      "integration": "vendored",
+      "vendoredPaths": ["core/body/zones/vendor/"],
+      "tools": ["body_sense", "body_touch", "body_distance", "body_dim", "body_feel", "body_reset"]
+    },
+    {
+      "id": "dsh-her",
+      "repo": "https://github.com/AIcivilization/dsh-her",
+      "license": "MIT",
+      "domain": "appearance",
+      "module": "core/appearance/her",
+      "role": "桌面娘/壁纸/网页/手机；语音聊天；主动开口；点按反应；角色皮肤；像素表情",
+      "integration": "bundle",
+      "vendoredPaths": [],
+      "notes": "自包含桌面/前端包，融合侧保留工作状态、主动开口、夜间免打扰等共享状态与事件联动；完整素材与渲染由上游包挂载。"
+    },
+    {
+      "id": "shihai",
+      "repo": "https://github.com/05shizuku/shihai",
+      "license": "MIT",
+      "domain": "memory/body/reach/channel",
+      "module": "core/memory/ledger, core/body/feel, core/reach, core/channel",
+      "role": "识海：只增不改账本/激活度/思量链/转识成智；身体感受识；主动触达唤醒池；QQ OneBot 桥",
+      "integration": "vendored",
+      "vendoredPaths": [
+        "core/memory/ledger/vendor/core/",
+        "core/body/feel/vendor/",
+        "core/reach/vendor/",
+        "core/channel/vendor/"
+      ],
+      "tools": ["memory_remember", "memory_recall", "memory_narrate", "memory_transform", "memory_list"]
+    },
+    {
+      "id": "dsh-body",
+      "repo": "https://github.com/P-A-N-52/dsh-body",
+      "license": "MIT",
+      "domain": "body",
+      "module": "core/body/organs",
+      "role": "分钟级器官生理仿真；吃喝/运动/睡眠/冷热；多身体绑定；本地 gateway",
+      "integration": "bundle",
+      "vendoredPaths": [],
+      "notes": "56 份器官参数文件、420 条参数，工程假设为主；融合侧以门面 seam 对接，默认休眠按需绑定。"
+    },
+    {
+      "id": "dsh-pet",
+      "repo": "https://github.com/PC2005-cloud/dsh-pet",
+      "license": "MIT",
+      "domain": "appearance",
+      "module": "core/appearance/pet",
+      "role": "桌宠：100+ 动画、物理交互、多开、碎碎念、语音、余额/天气/待办/睡觉",
+      "integration": "bundle",
+      "vendoredPaths": [],
+      "notes": "提示词配方→素材生成链→插件三件套；融合侧接工作状态档位、待办、睡觉、碎碎念开关。"
+    },
+    {
+      "id": "dsh-dafeiyu-dot",
+      "repo": "https://github.com/wz20/dsh-dafeiyu-dot",
+      "license": "MIT",
+      "domain": "memory/persona/voice/channel",
+      "module": "core/memory/palace, core/persona, core/voice",
+      "role": "角色配置中心；情绪语音链路；记忆宫殿（事实文件/召回/压缩）；QQ 陪伴；语音通话；挂件",
+      "integration": "vendored",
+      "vendoredPaths": ["core/memory/palace/vendor/", "core/voice/vendor/"],
+      "tools": ["palace_recall", "palace_store", "voice_speak"]
+    },
+    {
+      "id": "memory-brain",
+      "repo": "https://github.com/peterpoal134/memory-brain",
+      "license": "AGPL-3.0-only",
+      "domain": "memory",
+      "module": "services/memory-brain",
+      "role": "独立本机记忆服务：持久原话/后台整理/带出处检索/3D 面板/上下文管理；DSH 适配器 + HTTP 协议",
+      "integration": "service",
+      "vendoredPaths": [],
+      "notes": "Python 服务；其它宿主经同一 HTTP 协议接入。启用时在 config.modules.memory.externalService 配 baseUrl/token。"
+    },
+    {
+      "id": "dsh-mnemosyne",
+      "repo": "https://github.com/DSH-Raising-Plan/dsh-mnemosyne",
+      "license": "AGPL-3.0-or-later",
+      "domain": "memory",
+      "module": "core/memory/evolving",
+      "role": "演化记忆：证据来源/时间性/情境/冲突更新与纠错；情绪事件长期影响追踪",
+      "integration": "vendored",
+      "vendoredPaths": ["core/memory/evolving/vendor/src/"]
+    },
+    {
+      "id": "dsh-nexttavern",
+      "repo": "https://github.com/a86582751/dsh-nexttavern",
+      "license": "GPL-3.0-only",
+      "domain": "roleplay",
+      "module": "bundle/roleplay",
+      "role": "长篇角色扮演：社区卡/作者开场/作者前端/MVU 数值/世界书/EJS/预设正则/世界线/侧聊/导出",
+      "integration": "bundle",
+      "vendoredPaths": [],
+      "notes": "2900+ 文件的自包含酒馆插件；融合套件不内嵌源码，作为可选伴侣包经 cordis patch 挂载，状态与记忆经内核事件互通。"
+    },
+    {
+      "id": "astrbot_plugin_fish_heart",
+      "repo": "https://github.com/Vivy33/astrbot_plugin_fish_heart",
+      "license": "MIT",
+      "domain": "mood",
+      "module": "hosts/astrbot/modules",
+      "role": "九维情绪/五档状态/怀疑戒心/念头/小约定/生日纪念日/做梦/早安晚安/群友模式/代词联动",
+      "integration": "vendored",
+      "vendoredPaths": ["hosts/astrbot/modules/"],
+      "notes": "纯 Python 参考实现；DSH/Node 侧心情域模型见 core/mood/facade.js，两端口径对齐。"
+    },
+    {
+      "id": "dsh-feiyu-mood",
+      "repo": "https://github.com/Yuuyuko-uu/dsh-feiyu-mood",
+      "license": "SEE LICENSE IN LICENSE（Yuuyuko-uu 插件许可 1.2）",
+      "domain": "mood",
+      "module": "core/mood/model-judge",
+      "role": "每轮模型判心情涨跌 + 七维 + 理由 + 置信度；一次变化只说一次；低置信只记后台；时间线挂饰",
+      "integration": "vendored",
+      "vendoredPaths": ["core/mood/model-judge/vendor/"]
+    }
+  ],
+  "hostPlatforms": [
+    {
+      "id": "fish-pocket",
+      "repo": "https://github.com/imsai-sh/fish-pocket",
+      "role": "iOS 宿主：内嵌 nodejs-mobile Worker 运行 DSH 0.2.2-rc.5；插件契约与桌面 Cordis bundle 一致",
+      "hostModule": "hosts/ios",
+      "contract": "engine/plugins/<id>/index.mjs 导出 inject + apply(ctx)；engine/ios.patch.yml 的 insert 段挂载；数据目录取 DSH_IOS_DATA；无 fork/exec；原生能力经 dsh_ios_native addon（可选）",
+      "notes": "仅作为宿主参照平台登记，未迁入其源码；本仓不附带 Fish Pocket 的 SwiftUI 工程与原生 addon。"
+    }
+  ]
+}

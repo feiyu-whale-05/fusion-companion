@@ -1,0 +1,17 @@
+{
+  "name": "fusion-companion-snowluma",
+  "version": "0.1.0",
+  "description": "融合陪伴套件 · SnowLuma 端插件（OneBot v11 / MCP）",
+  "type": "module",
+  "private": true,
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@snowluma/sdk": "latest"
+  },
+  "devDependencies": {
+    "typescript": "^5.4"
+  }
+}

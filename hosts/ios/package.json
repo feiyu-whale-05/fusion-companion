@@ -1,0 +1,17 @@
+{
+  "name": "fusion-companion-ios",
+  "version": "0.1.0",
+  "description": "融合陪伴套件 · iOS（Fish Pocket）端插件，纯 JavaScript 零依赖",
+  "type": "module",
+  "main": "./index.mjs",
+  "private": true,
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./ios.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

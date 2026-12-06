@@ -83,7 +83,7 @@ node test/smoke.test.mjs
 
 ## 一键安装
 
-跨平台启动器在 `scripts/`：`install.sh`（Linux/macOS）、`install.ps1`（PowerShell）、`install.bat`（cmd）、`install.scpt` 与 `install.app`（macOS 双击）。流程：哈希校验 → 冒烟测试门禁 → 平台选择 → 安装到对应宿主；失败时可生成 Agent 修复提示词或 Issue 模板。详见 `scripts/README.md`。
+跨平台启动器在 `scripts/`：`install.sh`（Linux/macOS）、`install.ps1`（PowerShell）、`install.bat`（cmd）、`install.scpt` 与 `install.app`（macOS 双击）。流程：哈希校验 → 冒烟测试门禁 → 平台选择 → 安装到对应宿主；失败时可生成 Agent 修复提示词或 Issue 模板。详见 [scripts/README.md](scripts/README.md)。
 
 ## 许可与合规
 

@@ -1,0 +1,117 @@
+# 五端宿主契约与安装
+
+## 1. DSH 主端（中心）
+
+目录：`hosts/dsh/`
+
+**插件契约**（对齐上游 DSH Cordis bundle）：
+- `index.js`：`export const inject = ['tools','systemPrompt','webServer','agents','llm','timer']`；`export function apply(ctx)`。
+- `cordis.patch.yml`：`insert` 一条 `{id, name, config}`，安装时由宿主插入插件栈。
+- `package.json`：`dsh.bundle.patch` 指向 patch 文件。
+
+**挂载内容**：
+- 工具：`fusion.tools.list()` → `ctx.tools.register(...)`，输出统一转字符串。
+- 注入：`agent/created` 上按分段 `systemPrompt.context({name, order, text, interpolate:false})`。
+- 路由：`GET /api/fusion/state` 快照；`GET/POST /api/fusion/config` 配置读写。
+- 事件：`agent/inbox/inserted` 翻译入站；定时器跑主动触达（静默窗在内核）。
+
+**安装**：DSH 插件页「添加插件」指向 `hosts/dsh/` 目录；装完重启一次 DSH（面板/工具要重启才齐）。
+
+## 2. AstrBot 端
+
+目录：`hosts/astrbot/`
+
+**插件契约**（AstrBot ≥ 4.24.2）：
+- `metadata.yaml`：插件名/描述/支持平台/版本约束。
+- `main.py`：`@register` 装饰的 `Star` 子类；`@filter.on_message()` 收消息；`@filter.command('fusion_state')` 看快照。
+- `bridge.py`：`CoreBridge` 走 HTTP 调内核服务；不可达返回 `fallback:true`，本地心情模块兜底。
+
+**链路**：
+1. AstrBot 事件 → `_event_text` 取文本 → 翻译成统一入站消息 → `bridge.accept_inbound`。
+2. 内核注入段挂本轮消息末尾（不改 system_prompt，保前缀缓存）。
+3. 一轮结束 `apply_judge` 递心情判定；判定口径在内核。
+
+**本地模块**：`modules/` 为 fish-heart 移植的纯 Python 件（念头/约定/梦/早安/代词/怀疑/天气底色等），懒加载，缺模块不阻塞主链路。
+
+**安装**：整目录复制到 `AstrBot/data/plugins/`，重启或重载；在目标会话 `/fusion_state` 验证。
+
+## 3. NapCat 端
+
+目录：`hosts/napcat/`
+
+**形态**：独立 Node 进程，两种模式：
+
+```bash
+# 只起内核 HTTP 服务（给 AstrBot / SnowLuma 桥接）
+node standalone.mjs --serve --port 12742
+
+# 连 NapCatQQ 正向 WebSocket，跑完整桥
+node standalone.mjs --napcat ws://127.0.0.1:3001 --token <accessToken>
+```
+
+**OneBot v11 对接**：
+- 入站：`post_type=message`；私聊 `message_type=private`，群聊 `group`；`@me` 由 `segment.type=at` 且 `qq=self_id` 判定。
+- 出站：`send_private_msg` / `send_group_msg`，消息体 `[{type:text,data:{text}}]`。
+- 群策略：白名单私聊；群里仅 @ 答话；@ 后开窗收群流（仅供知悉）。
+
+**HTTP 端点**（与 SnowLuma 客户端、AstrBot 桥接共用）：
+
+| 方法 | 路径 | 作用 |
+| --- | --- | --- |
+| GET | `/api/fusion/state` | 聚合快照 |
+| GET | `/api/fusion/tools` | 统一工具表 |
+| POST | `/api/fusion/tools/:name` | 工具调度 |
+| POST | `/api/fusion/inbound` | 入站消息 |
+| POST | `/api/fusion/mood/judge` | 心情判定入库 |
+| POST | `/api/fusion/reach` | 主动触达留话 |
+
+> 安全：网关默认只监听 127.0.0.1，无令牌鉴权，勿直接转发公网。
+
+## 4. SnowLuma 端
+
+目录：`hosts/snowluma/`
+
+**形态**：TypeScript 插件，基于 `@snowluma/sdk`，OneBot v11 + MCP。
+
+- `src/index.ts`：插件入口；`setup(sdk)` 挂消息回调与 MCP 工具。
+- `src/core-client.ts`：内核 HTTP 客户端，端点与 NapCat 服务一致。
+- `src/sdk-types.ts`：最小 SDK 类型占位，按所装 SDK 版本替换。
+
+**构建**：
+```bash
+npm install
+npm run build   # tsc 输出 dist/
+```
+
+**配置**：`FUSION_BRIDGE_URL` 指向内核服务（默认 `http://127.0.0.1:12742`）。MCP 工具名与 DSH 端统一，跨端行为一致。
+
+## 5. iOS 端（Fish Pocket）
+
+目录：`hosts/ios/`
+
+**宿主背景**：[Fish Pocket](https://github.com/imsai-sh/fish-pocket) 把 DSH `0.2.2-rc.5` 跑在 iPhone/iPad 内嵌 nodejs-mobile Worker 里；其插件契约与桌面 DSH Cordis bundle 一致，纯 JS 插件可直接装载。
+
+**插件契约**：
+- `index.mjs`：`export const name`、`export const inject`、`export function apply(ctx)`。
+- `ios.patch.yml`：`insert` 一条 `{id, name: './plugins/fusion-companion-ios/index.mjs'}`，口径对齐 `engine/ios.patch.yml`。
+- `native.mjs`：可选原生 addon（`dsh_ios_native`）探测接缝，缺席静默降级。
+
+**挂载内容**：与 DSH 主端同一套工具表、注入分段与路由（前缀 `/api/fusion-ios`）；入站走会话事件；主动触达定时器只在引擎存活期间运行。
+
+**iOS 运行约束与降级**：
+
+| 约束 | 处理 |
+| --- | --- |
+| 无 fork/exec | 内核纯 ESM 零依赖，不拉起子进程、不跑构建脚本 |
+| 沙盒文件系统 | 数据优先 `$DSH_IOS_DATA/fusion`，回落 `$DSH_HOME/fusion`、`~/.fusion` |
+| 后台寿命有限 | OneBot 后台长连接默认关（`channel.enabled=false`）；出站按需启用 |
+| 原生能力可选 | 通知/朗读经 addon 接缝，失败只记日志不外抛 |
+| 主动触达 | 后台挂起不保证准时；静默窗判断在内核 |
+
+**安装**：把本目录放到 Fish Pocket `engine/plugins/fusion-companion-ios/`，patch 条目并入 `engine/ios.patch.yml` 后构建引擎；或作为纯 JS bundle 装进 profile。详见 `hosts/ios/README.md`。
+
+## 跨端一致性约定
+
+- 工具名、参数语义、注入分段口径以 DSH 主端为准；其它端适配偏差须在门面层抹平。
+- 数据目录由 `FUSION_HOME` 统一；未设时按宿主数据区回落。
+- 任一端的外部依赖失败都降级到内置状态，不向会话抛异常。

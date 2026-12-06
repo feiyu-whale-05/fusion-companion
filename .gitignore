@@ -1,0 +1,19 @@
+# 依赖与构建
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.venv/
+
+# 运行期数据（不进 git）
+*.json.bak
+*.json.bak2
+*.corrupt-*
+.tmp/
+
+# 环境与密钥
+.env
+*.local
+
+# 安装脚本生成的本地报告
+issue-report.md

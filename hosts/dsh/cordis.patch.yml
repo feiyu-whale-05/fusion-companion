@@ -1,0 +1,7 @@
+# DSH bundle patch：把融合套件插进 profile 的插件栈。
+# 安装时由宿主把条目插进去；不要手改 profile 里的 package.json。
+- insert:
+    - id: fusion-companion
+      name: ./hosts/dsh/index.js
+      config:
+        enabled: true

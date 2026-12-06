@@ -1,0 +1,17 @@
+{
+  "name": "fusion-companion-dsh",
+  "version": "0.1.0",
+  "description": "融合陪伴套件 · DSH 主端（身体 / 记忆 / 心情 / 角色 / 外观 / 语音 / 主动触达 / OneBot 通道）",
+  "type": "module",
+  "main": "./index.js",
+  "private": true,
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

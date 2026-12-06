@@ -221,3 +221,21 @@ test('since 超出历史时返回 gap 标记', async () => {
 
   await gapService.stop()
 })
+
+test('批量 baseRev 匹配时整批成功', async () => {
+  const current = new StateClient({ baseUrl, token: TOKEN, deviceId: 'batch-ok' })
+  await current.init()
+  const before = current.rev
+
+  const res = await current.submit([
+    { id: 'batch-ok-a', type: 'memory.remember', payload: { text: 'batch-ok-a', weight: 0.2 } },
+    { id: 'batch-ok-b', type: 'memory.remember', payload: { text: 'batch-ok-b', weight: 0.2 } },
+  ], { baseRev: before })
+
+  assert.equal(res.results.length, 2)
+  assert.equal(res.rev, before + 2)
+  await current.refresh()
+  const entries = current.cachedState()?.memory?.entries ?? []
+  assert.ok(entries.some((e) => e.text === 'batch-ok-a'))
+  assert.ok(entries.some((e) => e.text === 'batch-ok-b'))
+})

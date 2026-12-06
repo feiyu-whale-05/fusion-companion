@@ -3,34 +3,122 @@
   "modules": {
     "body": {
       "enabled": true,
-      "soma": { "enabled": true, "sensationMultiplier": 1, "offlineCatchupHours": 24 },
-      "zones": { "enabled": true, "nightMultiplier": 1.3, "touchDampen": [0.75, 0.5, 0.25] },
-      "organs": { "enabled": true, "multiBody": false },
-      "feel": { "enabled": true, "notifyOnStrong": true }
+      "soma": {
+        "enabled": true,
+        "sensationMultiplier": 1,
+        "offlineCatchupHours": 24
+      },
+      "zones": {
+        "enabled": true,
+        "nightMultiplier": 1.3,
+        "touchDampen": [
+          0.75,
+          0.5,
+          0.25
+        ]
+      },
+      "organs": {
+        "enabled": true,
+        "multiBody": false
+      },
+      "feel": {
+        "enabled": true,
+        "notifyOnStrong": true
+      }
     },
     "memory": {
       "enabled": true,
-      "ledger": { "enabled": true, "halfLifeBaseDays": 2, "activation": { "weight": 0.4, "recency": 0.25, "fit": 0.25, "recurrence": 0.1 } },
-      "evolving": { "enabled": true, "keepEvidence": true, "conflictPolicy": "update-with-trace" },
-      "palace": { "enabled": true, "recallBeforeReply": true, "compactBeforeStore": true },
-      "externalService": { "enabled": false, "baseUrl": "http://127.0.0.1:12742", "token": "" }
+      "ledger": {
+        "enabled": true,
+        "halfLifeBaseDays": 2,
+        "activation": {
+          "weight": 0.4,
+          "recency": 0.25,
+          "fit": 0.25,
+          "recurrence": 0.1
+        }
+      },
+      "evolving": {
+        "enabled": true,
+        "keepEvidence": true,
+        "conflictPolicy": "update-with-trace"
+      },
+      "palace": {
+        "enabled": true,
+        "recallBeforeReply": true,
+        "compactBeforeStore": true
+      },
+      "externalService": {
+        "enabled": false,
+        "baseUrl": "http://127.0.0.1:12742",
+        "token": ""
+      }
     },
     "mood": {
       "enabled": true,
-      "modelJudge": { "enabled": true, "judgeAfterTurn": true, "confidenceFloor": 0.5, "announceOnce": true },
-      "heart": { "enabled": true, "highIntimacyUnlocked": false, "groupMode": false }
+      "modelJudge": {
+        "enabled": true,
+        "judgeAfterTurn": true,
+        "confidenceFloor": 0.5,
+        "announceOnce": true
+      },
+      "heart": {
+        "enabled": true,
+        "highIntimacyUnlocked": false,
+        "groupMode": false
+      }
     },
-    "persona": { "enabled": true, "defaultName": "", "pronouns": "neutral", "voice": { "provider": "", "voiceId": "", "volume": 1, "speed": 1 } },
+    "persona": {
+      "enabled": true,
+      "defaultName": "",
+      "pronouns": "neutral",
+      "voice": {
+        "provider": "",
+        "voiceId": "",
+        "volume": 1,
+        "speed": 1
+      }
+    },
     "appearance": {
-      "pet": { "enabled": false, "multiOpen": false },
-      "her": { "enabled": false, "desktop": false, "proactiveSpeak": true, "quietAtNight": true }
+      "pet": {
+        "enabled": false,
+        "multiOpen": false
+      },
+      "her": {
+        "enabled": false,
+        "desktop": false,
+        "proactiveSpeak": true,
+        "quietAtNight": true
+      }
     },
-    "voice": { "enabled": false, "ttsProvider": "", "sttProvider": "", "speedPreservePitch": true },
-    "reach": { "enabled": true, "maxPerDay": 3, "quietHours": ["23:00", "07:00"], "sharedWakePool": true },
+    "voice": {
+      "enabled": false,
+      "ttsProvider": "",
+      "sttProvider": "",
+      "speedPreservePitch": true
+    },
+    "reach": {
+      "enabled": true,
+      "maxPerDay": 3,
+      "quietHours": [
+        "23:00",
+        "07:00"
+      ],
+      "sharedWakePool": true
+    },
     "channel": {
       "enabled": false,
       "adapter": "onebot",
-      "onebot": { "protocol": "ws", "host": "127.0.0.1", "port": 3001, "accessToken": "", "whitelist": [], "groupAtOnly": true, "groupWindowSec": 480, "catchupOffline": true }
+      "onebot": {
+        "protocol": "ws",
+        "host": "127.0.0.1",
+        "port": 3001,
+        "accessToken": "",
+        "whitelist": [],
+        "groupAtOnly": true,
+        "groupWindowSec": 480,
+        "catchupOffline": true
+      }
     }
   },
   "inject": {
@@ -42,15 +130,31 @@
     "backgroundNote": "（背景，别念出来）"
   },
   "hosts": {
-    "dsh": { "apiPrefix": "/api/fusion" },
-    "astrbot": { "bridgeUrl": "http://127.0.0.1:12742", "localHeart": true },
-    "napcat": { "standalone": true },
-    "snowluma": { "sdk": "@snowluma/sdk" },
-    "ios": { "apiPrefix": "/api/fusion-ios", "channelOutbound": false, "nativeBridge": true }
+    "dsh": {
+      "apiPrefix": "/api/fusion"
+    },
+    "astrbot": {
+      "bridgeUrl": "http://127.0.0.1:12742",
+      "localHeart": true
+    },
+    "napcat": {
+      "standalone": true
+    },
+    "snowluma": {
+      "sdk": "@snowluma/sdk"
+    },
+    "ios": {
+      "apiPrefix": "/api/fusion-ios",
+      "channelOutbound": false,
+      "nativeBridge": true
+    }
   },
   "stateService": {
     "role": "local",
-    "listen": { "host": "127.0.0.1", "port": 12742 },
+    "listen": {
+      "host": "127.0.0.1",
+      "port": 12742
+    },
     "advertiseUrl": "",
     "allowCidrs": [],
     "auth": {
@@ -58,9 +162,14 @@
       "deviceId": "",
       "token": "",
       "tokenEnv": "FUSION_STATE_TOKEN",
-      "tokensFile": ""
+      "tokensFile": "",
+      "allowAnonymous": false
     },
-    "tls": { "enabled": false, "cert": "", "key": "" },
+    "tls": {
+      "enabled": false,
+      "cert": "",
+      "key": ""
+    },
     "client": {
       "serverUrl": "http://127.0.0.1:12742",
       "token": "",

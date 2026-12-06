@@ -166,8 +166,13 @@ export class StateClient {
     return this
   }
 
+  async state(since = 0) {
+    const q = Number(since) > 0 ? `?since=${encodeURIComponent(since)}` : ''
+    return this._request(`/v1/state${q}`)
+  }
+
   async refresh() {
-    const state = await this._request('/v1/state')
+    const state = await this.state()
     this._applyState(state)
     return state
   }

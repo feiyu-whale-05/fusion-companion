@@ -59,7 +59,7 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 127.0.0.1 --port 
 | `--token` | 开发用直接给 bearer token；生产建议 `FUSION_STATE_TOKEN` |
 | `--data-dir` | 数据根目录，设置 `FUSION_HOME` |
 | `--tls-cert` / `--tls-key` | 启用 HTTPS；也可以交给 Caddy/nginx 终止 TLS |
-| `--insecure` | 非回环 + 无 token；仅限完全隔离的 VPN 内网 |
+| `--insecure` | 非回环 + `auth.mode=none` 时允许匿名访问（仍受 `--allow` 限制）；仅限完全隔离的 VPN 内网 |
 
 非回环地址如果没有 token 或没有 `--allow`，脚本会拒绝启动。
 
@@ -110,7 +110,7 @@ iOS 不保持长连接：挂载时拉一次，之后低频轮询；后台挂起�
 | 方法 | 路径 | 作用 |
 |---|---|---|
 | GET | `/v1/health` | 健康检查，不需要 token |
-| GET | `/v1/state?since=<rev>` | 快照 + 注入行 + 工具名 + 增量事件 |
+| GET | `/v1/state?since=<rev>` | 快照 + 注入行 + 工具名 + 增量事件；历史不足时带 `gap: true` |
 | GET | `/v1/tools` | 工具表（name/description/parameters） |
 | POST | `/v1/events` | 批量提交事件，带 `eventId`、`baseRev` |
 | GET | `/v1/stream` | SSE 增量推送 |
@@ -131,6 +131,8 @@ reach.schedule / channel.inbound / tool
 - 同一 `eventId` 重复提交返回 `duplicate: true`，不重复改状态。
 - 请求带 `baseRev` 且落后时返回 `409 revision-conflict` + 当前 `rev`；客户端应拉 `/v1/state` 后重放。
 - 记忆是 append-only 事件，天然可合并；身体/心情目前是服务端权威，按到达顺序 apply（P0 不做字段级 CRDT）。
+- 批量 `baseRev` 只在整批开始前校验一次；不匹配直接 409，不会出现“前半批已落账、后半批冲突”的半批。
+- `/v1/state?since=` 的增量历史只保留最近 2000 条；更早的 `since` 返回 `gap: true`、`events: []` 和 `oldestAvailableRev`，客户端应直接用响应里的完整 `state` 重新对齐。
 
 ### 离线
 
@@ -169,6 +171,7 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 100.x.y.z --allow
 
 - 默认只监听 `127.0.0.1`，默认 `auth.mode=none` 只允许回环。
 - 非回环：必须 `auth.mode=bearer` + `allowCidrs`，否则拒绝启动。
+- `--insecure` 是显式例外：它把 `allowAnonymous` 打开，只应在完全隔离的 VPN 内网临时使用；不能把它当默认部署方式。
 - token 只存哈希对比；`tokensFile` 支持 `{ "sha256hex": "deviceId" }` 或 `{ "tokens": [{ "token": "...", "deviceId": "..." }] }`。
 - VPN 只提供网络隔离，不是身份认证；token 仍然要开。
 - 建议 TLS（内置 `--tls-cert/key` 或 Caddy/nginx），尤其是跨公网/Tunnel。
@@ -187,8 +190,9 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 100.x.y.z --allow
 
 ```bash
 node --test test/state-service.test.mjs
+node --test test/event-store.test.mjs
 node --test test/hosts-client.test.mjs
 python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 ```
 
-覆盖：健康检查、401、跨客户端读写、eventId 幂等、baseRev 409、身体工具落账、RemoteFusion 包装、重启后 rev/状态恢复；以及 DSH/iOS 宿主在 client 模式下把工具调用真正发到远端、AstrBot 桥接的 eventId 与返回解析。
+覆盖：健康检查、401、跨客户端读写、eventId 幂等、baseRev 409/整批拒绝、身体工具落账、RemoteFusion 包装、重启后 rev/状态恢复、离线队列持久化；以及尾部半条修复、历史 gap、DSH/iOS client 模式、AstrBot 桥接的 eventId 与返回解析。

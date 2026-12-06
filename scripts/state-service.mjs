@@ -59,6 +59,11 @@ if (args.tlsCert && args.tlsKey) {
   tls = { enabled: true, cert: args.tlsCert, key: args.tlsKey }
 }
 
+if (args.insecure) {
+  auth.allowAnonymous = true
+  console.warn('[fusion-state] 警告：--insecure 允许无 token 访问；仅限完全隔离的 VPN 内网')
+}
+
 const loopback = isLoopbackHost(host)
 if (!loopback && auth.mode !== 'bearer' && !args.insecure) {
   console.error('[fusion-state] 拒绝启动：非回环地址必须配置 bearer token（或显式 --insecure）')

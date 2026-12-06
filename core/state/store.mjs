@@ -11,25 +11,29 @@
  */
 import {
   appendFileSync, closeSync, existsSync, fsyncSync, mkdirSync, openSync,
-  readFileSync, renameSync, writeFileSync, writeSync,
+  readFileSync, renameSync, truncateSync, writeFileSync, writeSync,
 } from 'node:fs'
 import { join } from 'node:path'
 
 const HISTORY_LIMIT = 2000
 
 export class EventStore {
-  constructor(dir) {
+  constructor(dir, { historyLimit = HISTORY_LIMIT } = {}) {
     this.dir = dir
     this.eventsPath = join(dir, 'events.jsonl')
     this.metaPath = join(dir, 'meta.json')
     this.rev = 0
     this.ids = new Map()
     this.history = []
+    this.historyLimit = Math.max(1, Number(historyLimit) || HISTORY_LIMIT)
+    this.droppedThroughRev = 0
+    this.repairs = []
     this.fd = null
   }
 
   open() {
     mkdirSync(this.dir, { recursive: true })
+    this._repairTail()
 
     if (existsSync(this.eventsPath)) {
       const raw = readFileSync(this.eventsPath, 'utf8')
@@ -38,7 +42,8 @@ export class EventStore {
         try {
           this._ingest(JSON.parse(line))
         } catch {
-          // 单行坏了不拖垮整本账；后续可以加 corrupt 标记。
+          // 完整行里的坏记录不拖垮整本账；尾部半条已在 _repairTail 处理。
+          this.repairs.push('skipped-corrupt-line')
         }
       }
     }
@@ -55,16 +60,56 @@ export class EventStore {
     return this
   }
 
+  /**
+   * 崩溃可能留下“没有换行符的半条 JSON”。直接 append 会把它和新事件粘成一行，
+   * 从此整段都解析不了。这里在打开前把尾部修到最后一个完整记录：
+   *  - 末尾是换行：无事；
+   *  - 尾部是完整 JSON：补一个换行；
+   *  - 尾部是半条：截断到上一个换行（没有就截到 0）。
+   */
+  _repairTail() {
+    if (!existsSync(this.eventsPath)) return
+    const buf = readFileSync(this.eventsPath)
+    if (!buf.length || buf[buf.length - 1] === 0x0a) return
+
+    const lastNewline = buf.lastIndexOf(0x0a)
+    const tail = buf.subarray(lastNewline + 1).toString('utf8').trim()
+    if (!tail) {
+      truncateSync(this.eventsPath, lastNewline + 1)
+      return
+    }
+    try {
+      JSON.parse(tail)
+      appendFileSync(this.eventsPath, '\n')
+    } catch {
+      truncateSync(this.eventsPath, lastNewline + 1)
+      this.repairs.push('truncated-partial-tail')
+    }
+  }
+
   _ingest(rec) {
     if (!rec || typeof rec !== 'object') return
     if (rec.id) this.ids.set(String(rec.id), Number(rec.rev) || 0)
     if (Number.isFinite(rec.rev) && rec.rev > this.rev) this.rev = rec.rev
     this.history.push(rec)
-    if (this.history.length > HISTORY_LIMIT) this.history.splice(0, this.history.length - HISTORY_LIMIT)
+    while (this.history.length > this.historyLimit) {
+      const dropped = this.history.shift()
+      this.droppedThroughRev = Math.max(this.droppedThroughRev, Number(dropped?.rev) || 0)
+    }
   }
 
   has(id) {
     return this.ids.has(String(id))
+  }
+
+  /** 请求的 since 是否早于仍保留的历史，导致增量不完整。 */
+  hasGap(since) {
+    const from = Number(since) || 0
+    return from > 0 && this.droppedThroughRev > from
+  }
+
+  oldestRev() {
+    return this.history.length ? Number(this.history[0].rev) || 0 : this.rev
   }
 
   /** 追加一条已应用事件；调用方负责先应用状态。 */

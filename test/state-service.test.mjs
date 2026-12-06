@@ -158,3 +158,66 @@ test('离线队列持久化到磁盘，重启客户端后能 flush', async () =>
   const entries = fresh.cachedState()?.memory?.entries ?? []
   assert.ok(entries.some((e) => e.text === 'queued before restart'))
 })
+
+test('批量 baseRev 过期时整批拒绝，不留半批', async () => {
+  const current = new StateClient({ baseUrl, token: TOKEN, deviceId: 'batch-test' })
+  await current.init()
+  const beforeRev = current.rev
+  const beforeEntries = (current.cachedState()?.memory?.entries ?? []).length
+
+  await assert.rejects(
+    () => current.submit([
+      { id: 'batch-a', type: 'memory.remember', payload: { text: 'batch-a', weight: 0.2 } },
+      { id: 'batch-b', type: 'memory.remember', payload: { text: 'batch-b', weight: 0.2 } },
+    ], { baseRev: 0 }),
+    (err) => err.status === 409,
+  )
+
+  await current.refresh()
+  assert.equal(current.rev, beforeRev)
+  const entries = current.cachedState()?.memory?.entries ?? []
+  assert.equal(entries.length, beforeEntries)
+  assert.ok(!entries.some((e) => e.text === 'batch-a' || e.text === 'batch-b'))
+})
+
+test('allowAnonymous 只对 mode=none 生效', () => {
+  const req = { socket: { remoteAddress: '10.8.0.2' }, headers: {} }
+  const open = new StateService({
+    fusion: createContext({ host: 'auth-open' }),
+    dataDir: join(tmp, 'auth-open'),
+    auth: { mode: 'none', allowAnonymous: true },
+  })
+  assert.deepEqual(open._authenticate(req), { deviceId: 'anonymous' })
+
+  const strict = new StateService({
+    fusion: createContext({ host: 'auth-strict' }),
+    dataDir: join(tmp, 'auth-strict'),
+    auth: { mode: 'none', allowAnonymous: false },
+  })
+  assert.equal(strict._authenticate(req), null)
+})
+
+test('since 超出历史时返回 gap 标记', async () => {
+  const gapService = new StateService({
+    fusion: createContext({ host: 'gap-test' }),
+    dataDir: join(tmp, 'gap-service'),
+    host: '127.0.0.1',
+    port: 0,
+    auth: { mode: 'bearer', token: TOKEN },
+    historyLimit: 1,
+  })
+  await gapService.start()
+  const gapBase = `http://127.0.0.1:${gapService.address().port}`
+  const gapClient = new StateClient({ baseUrl: gapBase, token: TOKEN, deviceId: 'gap-client' })
+  await gapClient.init()
+
+  for (let i = 0; i < 3; i += 1) {
+    await gapClient.submitEvent('mood.feel', { kindId: 'happy', intensity: 1 })
+  }
+  const res = await gapClient.state(1)
+  assert.equal(res.gap, true)
+  assert.equal(res.oldestAvailableRev, 3)
+  assert.deepEqual(res.events, [])
+
+  await gapService.stop()
+})

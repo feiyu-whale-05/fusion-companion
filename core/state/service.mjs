@@ -29,6 +29,7 @@ export class StateService {
     auth = {},
     allowCidrs = [],
     tls = null,
+    historyLimit = 2000,
     logger = console,
   }) {
     this.fusion = fusion
@@ -38,7 +39,7 @@ export class StateService {
     this.allowCidrs = allowCidrs ?? []
     this.tls = tls
     this.logger = logger
-    this.store = new EventStore(dataDir)
+    this.store = new EventStore(dataDir, { historyLimit })
     this.server = null
     this.startedAt = 0
     this.sseClients = new Set()
@@ -70,11 +71,18 @@ export class StateService {
   async start() {
     if (this.server) return this
     this.store.open()
+    if (this.store.repairs.length) {
+      this.logger?.warn?.('[fusion-state] repaired event log', this.store.repairs)
+    }
     const handler = (req, res) => {
       this._handle(req, res).catch((err) => {
         if (!err.status || err.status >= 500) this.logger?.error?.('[fusion-state] request failed', err)
-        if (!res.headersSent) this._json(res, err.status || 500, { ok: false, error: err.code || err.message || 'internal' })
-        else res.end()
+        if (!res.headersSent) {
+          const payload = { ok: false, error: err.code || err.message || 'internal' }
+          if (err.rev !== undefined) payload.rev = err.rev
+          if (err.partial !== undefined) payload.partial = err.partial
+          this._json(res, err.status || 500, payload)
+        } else res.end()
       })
     }
 
@@ -145,8 +153,14 @@ export class StateService {
     if (req.method === 'GET' && url.pathname === '/v1/state') {
       const since = Number(url.searchParams.get('since') || 0)
       if (since > this.store.rev) return this._json(res, 409, { ok: false, error: 'revision-ahead', rev: this.store.rev })
+      const gap = since > 0 && this.store.hasGap(since)
       return this._json(res, 200, {
-        ok: true, rev: this.store.rev, ...this._summary(), events: since ? this.store.since(since) : [],
+        ok: true,
+        rev: this.store.rev,
+        ...this._summary(),
+        events: gap ? [] : (since ? this.store.since(since) : []),
+        gap,
+        oldestAvailableRev: this.store.oldestRev(),
       })
     }
 
@@ -161,9 +175,36 @@ export class StateService {
     if (req.method === 'POST' && url.pathname === '/v1/events') {
       const body = await this._readJson(req)
       const list = Array.isArray(body.events) ? body.events : [body]
-      const results = []
+
+      // 批量 baseRev 只校验一次：否则第一条提交后 rev 变化，第二条必然 409，
+      // 客户端会以为整批失败，实际前半已经落账。
+      if (body.baseRev !== undefined && Number(body.baseRev) !== this.store.rev) {
+        const err = new Error('revision-conflict')
+        err.status = 409
+        err.code = 'revision-conflict'
+        err.rev = this.store.rev
+        throw err
+      }
+
+      // 先做一次静态校验，避免中间才因为未知类型留下半批。
       for (const ev of list) {
-        results.push(await this._apply({ ...ev, baseRev: ev.baseRev ?? body.baseRev }, principal))
+        if (!this.reducers[String(ev?.type || '')]) {
+          const err = new Error(`unknown event type: ${ev?.type || ''}`)
+          err.status = 400
+          err.code = 'unknown-event-type'
+          throw err
+        }
+      }
+
+      const results = []
+      try {
+        for (const ev of list) {
+          const normalized = body.baseRev === undefined ? ev : { ...ev, baseRev: undefined }
+          results.push(await this._apply(normalized, principal))
+        }
+      } catch (err) {
+        err.partial = results.length
+        throw err
       }
       return this._json(res, 200, {
         ok: true, rev: this.store.rev, results, ...this._summary(),
@@ -318,6 +359,7 @@ export class StateService {
     const mode = this.auth?.mode || 'none'
     const remote = normalizeIp(req.socket.remoteAddress)
     if (mode === 'none') {
+      if (this.auth?.allowAnonymous) return { deviceId: 'anonymous' }
       return LOOPBACK.has(remote) || remote.startsWith('127.') ? { deviceId: 'local' } : null
     }
     if (mode !== 'bearer') return null

@@ -79,8 +79,9 @@ $FUSION_HOME/config/config.json     用户覆盖（DSH：$DSH_HOME/fusion/config
 | `listen.host` | 只监听这个地址；VPN 填接口 IP，不要随便 `0.0.0.0` |
 | `listen.port` | 状态服务端口，默认 12742；不是 VPN 的 ListenPort |
 | `allowCidrs` | 允许来源；非回环地址必填 |
-| `auth.mode` | `none` 只允许回环；非回环必须 `bearer` |
+| `auth.mode` | `none` 只允许回环（除非 `allowAnonymous`）；非回环必须 `bearer` |
 | `auth.tokenEnv` | token 环境变量名；也可用 `tokensFile` |
+| `auth.allowAnonymous` | `--insecure` 打开；只应在隔离 VPN 内网临时用 |
 | `tls` | 内置 HTTPS；也可交给反代 |
 | `client.serverUrl` | 可写完整 URL 或 `host:port` |
 | `client.deviceId` | 每台设备唯一 |

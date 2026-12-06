@@ -13,6 +13,7 @@ $FUSION_HOME/                     # 环境变量优先；否则 $DSH_HOME/fusion
 ├── channel/     会话缓存           # 群开窗状态等（运行态为主）
 ├── state-service/                 # 跨端状态服务（server 角色）
 │   ├── events.jsonl               # 事件日志：rev / eventId / type / payload
+│   │                              # 启动时自动截断未写完的尾部半条
 │   └── meta.json                  # rev 快照（events 才是权威）
 ├── state-client/                  # client 角色的本地缓存
 │   └── <device>.json              # 最近一次 state / injection / tools

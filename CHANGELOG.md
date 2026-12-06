@@ -12,7 +12,7 @@
 - `StateClient`：状态缓存、离线事件队列、轮询恢复、`RemoteFusion` 包装。
 - DSH 主端和 iOS（Fish Pocket）端的 `stateService.role=client` 模式。
 - AstrBot / SnowLuma 桥接携带 `FUSION_STATE_TOKEN`，并切到 `/v1/events`（eventId 幂等）。
-- iOS 离线队列持久化到 `state-client/<device>.queue.json`。
+- iOS 离线队列持久化到 `state-client/*.queue.json`。
 - AstrBot 桥接协议测试（mock HTTP，3 条）。
 - Bearer token、CIDR 白名单、可选 TLS；非回环地址缺少 token/CIDR 时拒绝启动。
 - `rev` 单调递增、`eventId` 幂等、`baseRev` 冲突返回 409。
@@ -26,6 +26,13 @@
 - `scripts/SHA256SUMS.txt` 重新生成，排除 `.git/`，并覆盖新增文件。
 - `docs/STATUS.md` 增加跨端状态服务 P0 状态与后续项。
 - README 增加跨端共享状态与贡献入口。
+
+### Fixed
+
+- 批量 `baseRev` 只在整批前校验，避免“第一条已提交、第二条 409”的半批。
+- `--insecure` 现在真的允许 `mode=none` 的非回环匿名访问（仍受 CIDR 限制）。
+- 启动时截断 `events.jsonl` 未写完的尾部半条，避免后续追加粘连。
+- `/v1/state?since=` 历史不足时返回 `gap: true` 与 `oldestAvailableRev`，不再静默给不完整增量。
 
 ### Security
 

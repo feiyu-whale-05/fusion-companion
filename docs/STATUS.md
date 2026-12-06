@@ -16,7 +16,7 @@
 | SnowLuma 端 | TS 插件 + MCP 工具镜像 + 内核客户端 | ✅ 骨架完成，待按所装 SDK 版本对齐装饰器 |
 | iOS 端（Fish Pocket） | 纯 JS 插件入口 + patch 条目 + 可选原生接缝；复用 DSH 工具/注入/路由 | ✅ 骨架完成，待真机/自编译引擎联调 |
 | 一键安装脚本 | sh/ps1/bat/scpt/app；哈希校验门禁 + 冒烟门禁 + 修复提示词/Issue 模板 + 平台选择 | ✅ 骨架完成，Windows/macOS 待真机验证 |
-| 跨端状态服务 | `core/state/` + `scripts/state-service.mjs`：HTTP 事件 API、rev、eventId 幂等、baseRev 409、bearer/CIDR、DSH/iOS client 模式；AstrBot/SnowLuma 已切 `/v1/events`；iOS 队列持久化 | ✅ P0 完成，状态 9 + 宿主 2 + AstrBot 桥接 3 条测试通过 |
+| 跨端状态服务 | `core/state/` + `scripts/state-service.mjs`：HTTP 事件 API、rev、eventId 幂等、baseRev 409、bearer/CIDR、DSH/iOS client 模式；AstrBot/SnowLuma 已切 `/v1/events`；iOS 队列持久化 | ✅ P0 完成，状态 12 + 宿主 2 + AstrBot 桥接 3 + 事件日志 2 条测试通过 |
 | 溯源清单 | 12 仓 + iOS 宿主平台 → 模块/许可证/路径/工具对照 | ✅ 完成 |
 
 ## 源码迁入 vendor（保留上游实现）

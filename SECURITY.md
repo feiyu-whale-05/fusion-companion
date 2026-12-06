@@ -26,6 +26,7 @@ Fusion Companion 会在本机保存高度私密的状态：身体、记忆、心
 `fusion-state` 把这些状态暴露成一个 HTTP 服务，因此以下边界按「默认不安全」处理：
 
 - **token 不是可选项**：非回环监听必须 `auth.mode=bearer` + `allowCidrs`，否则启动器拒绝启动。
+  唯一例外是显式的 `--insecure`（打开 `auth.allowAnonymous`），只应在完全隔离的 VPN 内网临时使用。
 - **VPN 不是认证**：WireGuard/Tailscale 只提供网络隔离；token、TLS、CIDR 仍要配。
 - **不要暴露 12742 到公网**：需要远程时用 VPN 或 Cloudflare Tunnel/反代，并加 TLS。
 - **状态目录含隐私**：`$FUSION_HOME` 下的 JSON 不要提交、不要打包进公开镜像；备份也要按隐私数据处理。

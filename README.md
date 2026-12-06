@@ -108,6 +108,7 @@ fusion-companion/
 ```bash
 node --test test/smoke.test.mjs
 node --test test/state-service.test.mjs
+node --test test/event-store.test.mjs
 node --test test/hosts-client.test.mjs
 python3 -m py_compile hosts/astrbot/bridge.py
 python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'

@@ -6,11 +6,14 @@
  *  - `export function apply(ctx)` 挂载工具 / 注入段 / Web 路由 / 事件钩子
  *  - cordis.patch.yml 在 profile 层把本包插进插件栈
  *
- * 这里不直接写业务公式：所有能力都来自统一内核 core/context.js；
- * 本文件只做「DSH 体系 ↔ 内核」的翻译。
+ * 两种模式（config.stateService.role）：
+ *  - local / server：进程内 FusionContext，本地 JSON 账本（默认）
+ *  - client：工具/入站/心情都发到远端 fusion-state；本地只留缓存与 fallback schema
  */
 import { createContext } from '../../core/context.js'
 import { config } from '../../core/common/config.js'
+import { moduleFile } from '../../core/common/paths.js'
+import { StateClient, createRemoteFusion } from '../../core/state/client.mjs'
 import { registerRoutes } from './routes.js'
 
 export const inject = ['tools', 'systemPrompt', 'webServer', 'agents', 'llm', 'timer']
@@ -19,7 +22,29 @@ export const name = 'fusion-companion'
 const API_PREFIX = config().hosts?.dsh?.apiPrefix ?? '/api/fusion'
 
 export function apply(ctx) {
-  const fusion = createContext({ host: 'dsh' })
+  const stateCfg = config().stateService ?? {}
+  const remoteCfg = stateCfg.client ?? {}
+  let fusion
+  let remoteClient = null
+
+  if (stateCfg.role === 'client' && remoteCfg.serverUrl) {
+    const local = createContext({ host: 'dsh' })
+    remoteClient = new StateClient({
+      baseUrl: remoteCfg.serverUrl,
+      token: remoteCfg.token || readToken(stateCfg),
+      deviceId: remoteCfg.deviceId || 'dsh',
+      timeoutMs: remoteCfg.timeoutMs,
+      offlineQueue: remoteCfg.offlineQueue !== false,
+      cachePath: moduleFile('state-client', `dsh-${remoteCfg.deviceId || 'default'}.json`),
+    })
+    fusion = createRemoteFusion(remoteClient, local.tools.list())
+    remoteClient.init().catch((err) => {
+      console.warn(`[fusion] state service 未连上，先用本地缓存：${err?.message ?? err}`)
+    })
+    remoteClient.startPolling(remoteCfg.pollMs ?? 5000)
+  } else {
+    fusion = createContext({ host: 'dsh' })
+  }
 
   // 1. 统一工具表 → DSH 工具注册
   const cleanups = fusion.tools.list().map((def) => {
@@ -56,18 +81,29 @@ export function apply(ctx) {
   ctx.on('agent/inbox/inserted', ({ message }) => {
     const text = messageText(message)
     if (!text) return
-    fusion.channel.accept({ text, sessionId: 'dsh', atMe: true })
+    Promise.resolve(fusion.channel.accept({ text, sessionId: 'dsh', atMe: true })).catch((err) => {
+      console.warn(`[fusion] inbound 未送达：${err?.message ?? err}`)
+    })
   })
 
-  // 5. 主动触达：定时器到点递话（静默窗在内核判断）
-  if (fusion._on('reach')) {
+  // 5. 主动触达：本地模式自己跑；client 模式交给状态服务，避免多端重复开口
+  if (stateCfg.role !== 'client' && fusion._on('reach')) {
     const timer = setInterval(() => {
       fusion.reach.maybeProactive('dsh')
     }, 60 * 1000)
     cleanups.push(() => clearInterval(timer))
   }
 
-  return () => { cleanups.forEach((off) => off?.()); routeOff?.() }
+  return () => {
+    cleanups.forEach((off) => off?.())
+    routeOff?.()
+    remoteClient?.stop()
+  }
+}
+
+function readToken(stateCfg) {
+  const envName = stateCfg?.auth?.tokenEnv || 'FUSION_STATE_TOKEN'
+  return process.env[envName] || ''
 }
 
 function messageText(message) {

@@ -7,8 +7,11 @@
   "license": "MIT",
   "scripts": {
     "test": "node --test test/",
+    "test:state": "node --test test/state-service.test.mjs",
+    "state": "node scripts/state-service.mjs",
     "serve": "node hosts/napcat/standalone.mjs --serve",
-    "check": "node --check hosts/dsh/index.js && node --check hosts/napcat/standalone.mjs"
+    "check": "node --check hosts/dsh/index.js && node --check hosts/napcat/standalone.mjs",
+    "test:hosts": "node --test test/hosts-client.test.mjs"
   },
   "engines": {
     "node": ">=20"

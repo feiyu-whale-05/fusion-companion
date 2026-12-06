@@ -32,6 +32,17 @@
 
 详细契约与配置见 [docs/HOSTS.md](docs/HOSTS.md)。
 
+### 跨端共享同一份状态（P0）
+
+默认每个宿主各写本地 JSON。要让桌面 DSH、iOS、AstrBot、SnowLuma 共用同一个“她”，把 `config.stateService.role` 改成 `client`，在常开机器上跑状态服务：
+
+```bash
+FUSION_STATE_TOKEN='...' node scripts/state-service.mjs \
+  --host 10.8.0.1 --port 12742 --allow 10.8.0.0/24
+```
+
+`10.8.0.1` 换成你的 WireGuard / Tailscale / 局域网地址；本项目不实现 VPN，只认一个可达的 `host:port`。客户端把 `stateService.client.serverUrl` 指过去即可。协议、鉴权、离线队列和限制见 [docs/STATE-SERVICE.md](docs/STATE-SERVICE.md)。
+
 ## 内核模块对照（12 个上游 → 统一模块）
 
 | 上游仓库 | 归入模块 | 集成方式 |

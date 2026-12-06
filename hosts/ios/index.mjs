@@ -7,15 +7,17 @@
  *   - `export function apply(ctx)` 挂载工具 / 注入段 / Web 路由 / 事件钩子
  *   - 经 overlay patch（ios.patch.yml）`insert` 进插件栈
  *
- * 与桌面 DSH 端的差异（iOS 运行约束）：
- *   - 数据目录优先取 `DSH_IOS_DATA/fusion`（App 沙盒共享目录），见 core/common/paths.js
- *   - 不 fork/exec：内核纯 ESM 零依赖，不拉起子进程
- *   - OneBot 后台长连接默认关：iOS 后台寿命有限，通道出站由后续按需启用；入站仍走会话事件
- *   - 本机通知/语音等原生能力经可选 addon 接缝（native.mjs），addon 缺席时静默降级
- *   - 主动触达定时器只在引擎存活期间运行；后台挂起期间不保证准时
+ * 两种模式：
+ *  - local：本机 JSON 账本（默认；离线可用）
+ *  - client：经 VPN/局域网连远端 fusion-state，与本机/桌面共享同一份状态
+ *
+ * iOS 约束：无 fork/exec、后台寿命有限、沙盒目录；client 模式只在前台拉取/提交，
+ * 不保持长连接，主动触达定时器也只在引擎存活期间运行。
  */
 import { createContext } from '../../core/context.js'
 import { config } from '../../core/common/config.js'
+import { moduleFile } from '../../core/common/paths.js'
+import { StateClient, createRemoteFusion } from '../../core/state/client.mjs'
 import { registerRoutes } from '../dsh/routes.js'
 import { optionalNative } from './native.mjs'
 
@@ -25,7 +27,31 @@ export const inject = ['tools', 'systemPrompt', 'webServer', 'agents', 'timer']
 const API_PREFIX = config().hosts?.ios?.apiPrefix ?? '/api/fusion-ios'
 
 export function apply(ctx) {
-  const fusion = createContext({ host: 'ios' })
+  const stateCfg = config().stateService ?? {}
+  const remoteCfg = stateCfg.client ?? {}
+  let fusion
+  let remoteClient = null
+
+  if (stateCfg.role === 'client' && remoteCfg.serverUrl) {
+    const local = createContext({ host: 'ios' })
+    remoteClient = new StateClient({
+      baseUrl: remoteCfg.serverUrl,
+      token: remoteCfg.token || readToken(stateCfg),
+      deviceId: remoteCfg.deviceId || 'ios',
+      timeoutMs: remoteCfg.timeoutMs ?? 4000,
+      offlineQueue: remoteCfg.offlineQueue !== false,
+      cachePath: moduleFile('state-client', `ios-${remoteCfg.deviceId || 'default'}.json`),
+    })
+    fusion = createRemoteFusion(remoteClient, local.tools.list())
+    remoteClient.init().catch((err) => {
+      ctx?.logger?.warn?.(`[fusion-ios] state service 未连上，先用本地缓存：${err?.message ?? err}`)
+    })
+    // iOS 不做高频轮询：进前台/首次挂载拉一次即可，后续由工具调用与手动刷新更新。
+    remoteClient.startPolling(Math.max(10000, remoteCfg.pollMs ?? 15000))
+  } else {
+    fusion = createContext({ host: 'ios' })
+  }
+
   const native = optionalNative(ctx)
 
   // 1. 统一工具表 → DSH 工具注册（与桌面端同名同义）
@@ -63,12 +89,14 @@ export function apply(ctx) {
   ctx.on('agent/inbox/inserted', ({ message }) => {
     const text = messageText(message)
     if (!text) return
-    fusion.channel.accept({ text, sessionId: 'ios', atMe: true, channel: 'ios' })
+    Promise.resolve(fusion.channel.accept({ text, sessionId: 'ios', atMe: true, channel: 'ios' })).catch((err) => {
+      ctx?.logger?.warn?.(`[fusion-ios] inbound 未送达：${err?.message ?? err}`)
+    })
   })
 
-  // 5. 主动触达：引擎存活期间按周期递话；静默窗在内核判断
+  // 5. 主动触达：本地模式自己跑；client 模式交给状态服务，避免多端重复开口
   let timer
-  if (fusion._on('reach')) {
+  if (stateCfg.role !== 'client' && fusion._on('reach')) {
     timer = setInterval(() => fusion.reach.maybeProactive('ios'), 60 * 1000)
   }
 
@@ -79,7 +107,13 @@ export function apply(ctx) {
     cleanups.forEach((off) => off?.())
     routeOff?.()
     if (timer) clearInterval(timer)
+    remoteClient?.stop()
   }
+}
+
+function readToken(stateCfg) {
+  const envName = stateCfg?.auth?.tokenEnv || 'FUSION_STATE_TOKEN'
+  return process.env[envName] || ''
 }
 
 function messageText(message) {

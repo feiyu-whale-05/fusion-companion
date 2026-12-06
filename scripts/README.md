@@ -1,5 +1,15 @@
 # 一键安装脚本
 
+## 跨端状态服务
+
+`state-service.mjs` 不是安装器，是让多个宿主共享同一份状态的独立服务：
+
+```bash
+FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 10.8.0.1 --allow 10.8.0.0/24
+```
+
+它只监听给定的 `host:port`，不实现 VPN；协议、鉴权和 VPN 示例见 [docs/STATE-SERVICE.md](../docs/STATE-SERVICE.md)。
+
 ## 启动器对照
 
 | 脚本 | 平台 | 说明 |

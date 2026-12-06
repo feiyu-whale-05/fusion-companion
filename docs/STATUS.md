@@ -16,6 +16,7 @@
 | SnowLuma 端 | TS 插件 + MCP 工具镜像 + 内核客户端 | ✅ 骨架完成，待按所装 SDK 版本对齐装饰器 |
 | iOS 端（Fish Pocket） | 纯 JS 插件入口 + patch 条目 + 可选原生接缝；复用 DSH 工具/注入/路由 | ✅ 骨架完成，待真机/自编译引擎联调 |
 | 一键安装脚本 | sh/ps1/bat/scpt/app；哈希校验门禁 + 冒烟门禁 + 修复提示词/Issue 模板 + 平台选择 | ✅ 骨架完成，Windows/macOS 待真机验证 |
+| 跨端状态服务 | `core/state/` + `scripts/state-service.mjs`：HTTP 事件 API、rev、eventId 幂等、baseRev 409、bearer/CIDR、DSH/iOS client 模式 | ✅ P0 完成，10 条端到端测试通过；AstrBot/SnowLuma 已带 token，仍走兼容端点 |
 | 溯源清单 | 12 仓 + iOS 宿主平台 → 模块/许可证/路径/工具对照 | ✅ 完成 |
 
 ## 源码迁入 vendor（保留上游实现）
@@ -43,3 +44,10 @@
 4. **iOS 真机联调**：在 Fish Pocket 自编译引擎里装载 `hosts/ios/`，核对 `tools.register`/`systemPrompt.context` 签名与 `/api/fusion-ios/*` 路由；确认 `DSH_IOS_DATA` 落盘与原生 addon 探测。
 5. **AstrBot 降级路径**：桥接不可达时，把 `modules/` 里的念头/约定/梦/早安模块接到 `MoodFacade` 的 Python 对等状态。
 6. **许可证合规**：分发前复核 AGPL/GPL/自有许可组件的打包与披露要求（见 `LICENSE` 与 `upstream/manifest.json`）。
+
+## 跨端状态服务（P0 之后）
+
+7. **AstrBot / SnowLuma 切 `/v1/events`**：现在走 `/api/fusion/*` 兼容端点，没有 `eventId` / `baseRev`；改成事件协议后才能享受幂等与 409 重放。
+8. **状态 WAL**：`events.jsonl` 目前只做审计/幂等/rev；把状态本体也做成快照 + 重放，消掉“状态已写、事件未写”的窄窗口。
+9. **reach 广播**：client 模式下“该开口了”还留在各宿主本地；需要服务端按设备路由 `reach:deliver`。
+10. **iOS 队列持久化 + VPN 真机测试**：前台补推、后台挂起、WireGuard/Tailscale 切换、断网重连各跑一遍。

@@ -85,3 +85,25 @@ dsh-her、dsh-pet、dsh-nexttavern、dsh-body 素材/前端体量大、自包含
 - AstrBot 桥接不可达 → 本地 Python 心情模块；
 - 语音服务缺失 → 纯文本；
 - 通道未配置 → 内核照常自洽运转，不出站。
+
+## 9. 跨端状态服务（P0）
+
+```
+宿主（DSH / iOS / AstrBot / SnowLuma）
+        │  HTTP + Bearer（VPN / Tunnel 由用户提供）
+        ▼
+fusion-state（scripts/state-service.mjs）
+        │
+        ├─ core/state/service.mjs   HTTP 路由 / 鉴权 / rev / 幂等
+        ├─ core/state/store.mjs     events.jsonl + meta.json
+        └─ core/state/client.mjs    客户端缓存 / 离线队列 / RemoteFusion
+```
+
+- `role=local`：宿主进程内 `FusionContext`，行为与之前一致。
+- `role=client`：工具、入站、心情判定走远端；注入读本地缓存，断网保留上次快照。
+- `role=server`：独立进程持有唯一写入口；事件落 `events.jsonl`，状态仍由门面写 `$FUSION_HOME`。
+- 协议：`/v1/state`、`/v1/tools`、`/v1/events`、`/v1/stream`；`eventId` 幂等，`baseRev` 冲突返回 409。
+- 旧 `/api/fusion/*` 保留，AstrBot / SnowLuma / NapCat 可把 `baseUrl` 直接指过来。
+
+它不实现 VPN、NAT 穿透或账号体系；只监听配置的 `host:port`，安全由 token + CIDR + 可选 TLS 负责。
+详细部署与限制见 [STATE-SERVICE.md](STATE-SERVICE.md)。

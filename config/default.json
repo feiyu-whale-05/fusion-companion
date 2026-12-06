@@ -47,5 +47,26 @@
     "napcat": { "standalone": true },
     "snowluma": { "sdk": "@snowluma/sdk" },
     "ios": { "apiPrefix": "/api/fusion-ios", "channelOutbound": false, "nativeBridge": true }
+  },
+  "stateService": {
+    "role": "local",
+    "listen": { "host": "127.0.0.1", "port": 12742 },
+    "advertiseUrl": "",
+    "allowCidrs": [],
+    "auth": {
+      "mode": "none",
+      "deviceId": "",
+      "token": "",
+      "tokenEnv": "FUSION_STATE_TOKEN",
+      "tokensFile": ""
+    },
+    "tls": { "enabled": false, "cert": "", "key": "" },
+    "client": {
+      "serverUrl": "http://127.0.0.1:12742",
+      "token": "",
+      "deviceId": "",
+      "timeoutMs": 5000,
+      "offlineQueue": true
+    }
   }
 }

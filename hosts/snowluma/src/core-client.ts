@@ -25,14 +25,16 @@ export interface ToolDef {
 }
 
 export class CoreClient {
-  constructor(private baseUrl: string) {
+  constructor(private baseUrl: string, private token: string = process.env.FUSION_STATE_TOKEN ?? '') {
     this.baseUrl = baseUrl.replace(/\/$/, '')
   }
 
   private async call<T>(path: string, init?: RequestInit): Promise<T> {
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+    if (this.token) headers.Authorization = `Bearer ${this.token}`
     const res = await fetch(this.baseUrl + path, {
-      headers: { 'Content-Type': 'application/json' },
       ...init,
+      headers: { ...headers, ...(init?.headers as Record<string, string> | undefined) },
     })
     if (!res.ok) throw new Error(`core http ${res.status}`)
     return (await res.json()) as T
@@ -69,6 +71,6 @@ export class CoreClient {
   }
 }
 
-export function createCoreClient(baseUrl: string) {
-  return new CoreClient(baseUrl)
+export function createCoreClient(baseUrl: string, token?: string) {
+  return new CoreClient(baseUrl, token)
 }

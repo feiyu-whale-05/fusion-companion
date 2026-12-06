@@ -17,6 +17,8 @@
 
 **安装**：DSH 插件页「添加插件」指向 `hosts/dsh/` 目录；装完重启一次 DSH（面板/工具要重启才齐）。
 
+**跨端 client 模式**：把 `config.stateService.role` 设为 `client`，`client.serverUrl` 指到远端 `fusion-state`（见 [STATE-SERVICE.md](STATE-SERVICE.md)）。工具/入站/心情判定走远端；注入读本地缓存，断网时保留上一次快照。主动触达不再由 DSH 端定时器触发，避免多端重复开口。
+
 ## 2. AstrBot 端
 
 目录：`hosts/astrbot/`
@@ -109,6 +111,8 @@ npm run build   # tsc 输出 dist/
 | 主动触达 | 后台挂起不保证准时；静默窗判断在内核 |
 
 **安装**：把本目录放到 Fish Pocket `engine/plugins/fusion-companion-ios/`，patch 条目并入 `engine/ios.patch.yml` 后构建引擎；或作为纯 JS bundle 装进 profile。详见 `hosts/ios/README.md`。
+
+**跨端 client 模式**：同 `config.stateService.role=client` + `client.serverUrl`。iOS 只在前台拉取/提交，后台挂起期间不保持连接；离线队列只在进程内，重启不保证保留。
 
 ## 跨端一致性约定
 

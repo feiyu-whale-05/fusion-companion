@@ -18,14 +18,24 @@ import urllib.request
 from typing import Any, Optional
 
 DEFAULT_BASE = os.environ.get("FUSION_BRIDGE_URL", "http://127.0.0.1:12742")
+DEFAULT_TOKEN = os.environ.get("FUSION_STATE_TOKEN", "")
 TIMEOUT = 5
 
 
 class CoreBridge:
-    def __init__(self, base_url: str = DEFAULT_BASE, local_fallback: bool = True):
+    def __init__(self, base_url: str = DEFAULT_BASE, local_fallback: bool = True, token: Optional[str] = None):
         self.base_url = base_url.rstrip("/")
         self.local_fallback = local_fallback
+        self.token = token if token is not None else os.environ.get("FUSION_STATE_TOKEN", DEFAULT_TOKEN)
         self._reachable: Optional[bool] = None
+
+    def _headers(self, with_json: bool = False) -> dict[str, str]:
+        headers: dict[str, str] = {}
+        if with_json:
+            headers["Content-Type"] = "application/json"
+        if self.token:
+            headers["Authorization"] = f"Bearer {self.token}"
+        return headers
 
     # ---------- HTTP 低层 ----------
     def _post(self, path: str, payload: dict[str, Any]) -> Optional[dict]:
@@ -33,7 +43,7 @@ class CoreBridge:
         req = urllib.request.Request(
             self.base_url + path,
             data=body,
-            headers={"Content-Type": "application/json"},
+            headers=self._headers(with_json=True),
             method="POST",
         )
         try:
@@ -45,8 +55,9 @@ class CoreBridge:
             return None
 
     def _get(self, path: str) -> Optional[dict]:
+        req = urllib.request.Request(self.base_url + path, headers=self._headers())
         try:
-            with urllib.request.urlopen(self.base_url + path, timeout=TIMEOUT) as resp:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
                 self._reachable = True
                 return json.loads(resp.read().decode("utf-8"))
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):

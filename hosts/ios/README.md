@@ -46,6 +46,12 @@ Fish Pocket 在内嵌 nodejs-mobile Worker 里跑 DSH `0.2.2-rc.5`，插件形�
 - `GET /api/fusion-ios/state` 聚合快照（原生界面 HTTP 读取）
 - `GET/POST /api/fusion-ios/config` 配置读写
 
+## 跨端共享（client 模式）
+
+把 `config.stateService.role` 设为 `client`，`client.serverUrl` 指到远端 `fusion-state`，token 放 `FUSION_STATE_TOKEN`。
+iOS 只在前台拉取/提交，后台挂起期间不保持连接；离线队列只在进程内，重启不保证保留。
+传输通道由 WireGuard / Tailscale 等提供，本项目不实现 VPN。详见 [docs/STATE-SERVICE.md](../../docs/STATE-SERVICE.md)。
+
 ## 边界
 
 - 本机日历/提醒/健康等能力属于 Fish Pocket 原生 addon 范畴；第三方插件可调但不被承诺，

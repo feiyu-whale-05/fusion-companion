@@ -110,6 +110,7 @@ node --test test/smoke.test.mjs
 node --test test/state-service.test.mjs
 node --test test/hosts-client.test.mjs
 python3 -m py_compile hosts/astrbot/bridge.py
+python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 ```
 
 冒烟用临时 `FUSION_HOME`，不写真实账本：建上下文、注册工具、合成注入行、走一次记忆→心情→身体的互绑链路。

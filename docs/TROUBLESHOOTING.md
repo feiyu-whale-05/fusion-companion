@@ -50,13 +50,13 @@ VPN 只提供网络隔离，**不代替 token**。
 ## iOS 后台不同步
 
 iOS 后台不允许长连接。client 模式只保证前台拉取/提交；后台挂起期间状态不会更新，
-回到前台后下一次轮询/工具调用才补上。离线队列目前只在进程内，强杀 App 会丢。
+回到前台后下一次轮询/工具调用才补上。离线队列已持久化到 `state-client/<device>.queue.json`，重启后仍保留；但只在 App 前台时 flush。
 
 ## AstrBot / SnowLuma 连不上远端
 
-- 它们走 `/api/fusion/*` 兼容端点；`FUSION_BRIDGE_URL` 指到 `http://10.8.0.1:12742`。
+- 它们优先走 `/v1/events`（eventId 幂等）；`FUSION_BRIDGE_URL` 指到 `http://10.8.0.1:12742`。
 - 远端需要 token 时，设置 `FUSION_STATE_TOKEN`（桥接会自动带 Bearer）。
-- 旧端点没有 `eventId/baseRev`，并发保护弱；多端同时写时优先让 DSH/iOS 走 `/v1/events`。
+- 旧 `/api/fusion/*` 端点仍保留；但新代码不要在旧端点上做多端并发写。
 
 ## 校验失败
 

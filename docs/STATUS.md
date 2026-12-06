@@ -16,7 +16,7 @@
 | SnowLuma 端 | TS 插件 + MCP 工具镜像 + 内核客户端 | ✅ 骨架完成，待按所装 SDK 版本对齐装饰器 |
 | iOS 端（Fish Pocket） | 纯 JS 插件入口 + patch 条目 + 可选原生接缝；复用 DSH 工具/注入/路由 | ✅ 骨架完成，待真机/自编译引擎联调 |
 | 一键安装脚本 | sh/ps1/bat/scpt/app；哈希校验门禁 + 冒烟门禁 + 修复提示词/Issue 模板 + 平台选择 | ✅ 骨架完成，Windows/macOS 待真机验证 |
-| 跨端状态服务 | `core/state/` + `scripts/state-service.mjs`：HTTP 事件 API、rev、eventId 幂等、baseRev 409、bearer/CIDR、DSH/iOS client 模式 | ✅ P0 完成，10 条端到端测试通过；AstrBot/SnowLuma 已带 token，仍走兼容端点 |
+| 跨端状态服务 | `core/state/` + `scripts/state-service.mjs`：HTTP 事件 API、rev、eventId 幂等、baseRev 409、bearer/CIDR、DSH/iOS client 模式；AstrBot/SnowLuma 已切 `/v1/events`；iOS 队列持久化 | ✅ P0 完成，状态 9 + 宿主 2 + AstrBot 桥接 3 条测试通过 |
 | 溯源清单 | 12 仓 + iOS 宿主平台 → 模块/许可证/路径/工具对照 | ✅ 完成 |
 
 ## 源码迁入 vendor（保留上游实现）
@@ -47,7 +47,7 @@
 
 ## 跨端状态服务（P0 之后）
 
-7. **AstrBot / SnowLuma 切 `/v1/events`**：现在走 `/api/fusion/*` 兼容端点，没有 `eventId` / `baseRev`；改成事件协议后才能享受幂等与 409 重放。
+7. ~~AstrBot / SnowLuma 切 `/v1/events`~~（已完成；`baseRev` 409 重放仍待补）。
 8. **状态 WAL**：`events.jsonl` 目前只做审计/幂等/rev；把状态本体也做成快照 + 重放，消掉“状态已写、事件未写”的窄窗口。
 9. **reach 广播**：client 模式下“该开口了”还留在各宿主本地；需要服务端按设备路由 `reach:deliver`。
-10. **iOS 队列持久化 + VPN 真机测试**：前台补推、后台挂起、WireGuard/Tailscale 切换、断网重连各跑一遍。
+10. **iOS VPN 真机测试**：队列已持久化；后台挂起、WireGuard/Tailscale 切换、断网重连仍需真机各跑一遍。

@@ -11,7 +11,9 @@
   以及 `/api/fusion/*` 兼容端点。
 - `StateClient`：状态缓存、离线事件队列、轮询恢复、`RemoteFusion` 包装。
 - DSH 主端和 iOS（Fish Pocket）端的 `stateService.role=client` 模式。
-- AstrBot / SnowLuma 桥接携带 `FUSION_STATE_TOKEN`。
+- AstrBot / SnowLuma 桥接携带 `FUSION_STATE_TOKEN`，并切到 `/v1/events`（eventId 幂等）。
+- iOS 离线队列持久化到 `state-client/<device>.queue.json`。
+- AstrBot 桥接协议测试（mock HTTP，3 条）。
 - Bearer token、CIDR 白名单、可选 TLS；非回环地址缺少 token/CIDR 时拒绝启动。
 - `rev` 单调递增、`eventId` 幂等、`baseRev` 冲突返回 409。
 - GitHub Pages 中英双语介绍页：`docs/index.html` + `docs/assets/site.css`。
@@ -20,6 +22,7 @@
 
 ### Changed
 
+- SnowLuma `setup` 改为同步注册（工具表异步加载），修复旧代码在非 async 函数里 `await` 的问题。
 - `scripts/SHA256SUMS.txt` 重新生成，排除 `.git/`，并覆盖新增文件。
 - `docs/STATUS.md` 增加跨端状态服务 P0 状态与后续项。
 - README 增加跨端共享状态与贡献入口。

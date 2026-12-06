@@ -28,7 +28,7 @@ WireGuard、Tailscale、ZeroTier、路由器 VPN、Cloudflare Tunnel 都行。
 | `server` | 常开机器上的 `scripts/state-service.mjs` | 起 HTTP 服务，接受事件、落账、广播 |
 | `client` | DSH / iOS / AstrBot / SnowLuma | 工具、入站、心情判定发到远端；本地留缓存与离线队列 |
 
-DSH 主端和 iOS 端已经接了 `client` 模式；AstrBot / SnowLuma 的旧桥接保留 `/api/fusion/*` 兼容端点，可直接把 `baseUrl` 指过来。
+DSH 主端和 iOS 端已经接了 `client` 模式；AstrBot / SnowLuma 也切到 `/v1/events`（带 eventId）。旧 `/api/fusion/*` 端点仍保留，供旧桥接兼容。
 
 ## 3. 启动服务
 
@@ -100,8 +100,8 @@ iOS 不保持长连接：挂载时拉一次，之后低频轮询；后台挂起�
 ### AstrBot / SnowLuma
 
 把 `FUSION_BRIDGE_URL` / `baseUrl` 指到 `http://10.8.0.1:12742`，并把 `FUSION_STATE_TOKEN` 设成服务端同一个 token。
-两端的桥接已自动带 `Authorization: Bearer ...`，复用现有兼容端点：
-`/api/fusion/state`、`/api/fusion/tools`、`/api/fusion/inbound`、`/api/fusion/mood/judge`、`/api/fusion/reach`。
+两端的桥接已自动带 `Authorization: Bearer ...`，优先走 `/v1/events`（eventId 幂等）和 `/v1/tools`；
+旧 `/api/fusion/*` 端点仍保留，供旧版本兼容。
 
 ## 5. 协议
 
@@ -136,7 +136,7 @@ reach.schedule / channel.inbound / tool
 
 - `StateClient` 在工具/事件网络失败时把事件放进本地队列；轮询恢复后 `flush()`。
 - 工具调用如果离线，会明确报错而不是假装成功；只有事件会排队。
-- iOS 的队列在进程内，不强求跨重启；后续可持久化到 `state-client/queue.json`。
+- iOS 的离线队列持久化到 `state-client/<device>.queue.json`；重启/断网后继续保留，`init` 或轮询恢复时自动 flush。
 
 ## 6. VPN / 网络示例
 
@@ -179,7 +179,7 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 100.x.y.z --allow
 - 事件日志目前负责审计/幂等/rev，**不是完整 WAL**；状态本体仍由服务端门面写 JSON。崩溃在“状态已写、事件未写”的窄窗口里可能少一条 rev，P1 再做快照 + 重放。
 - 没有字段级 CRDT；并发写靠单写者和 `baseRev` 409，不做自动合并。
 - 主动触达（reach）仍按宿主机本地逻辑跑；client 模式暂不把“该开口了”广播到指定设备。
-- AstrBot / SnowLuma 已带 token 头，但仍走旧 `/api/fusion/*` 兼容端点，没有用 `/v1/events` 的 eventId/baseRev；并发冲突保护弱于 DSH/iOS。
+- AstrBot / SnowLuma 已切 `/v1/events`（eventId / rev），但还没有用 `baseRev` 做 409 重放；并发冲突保护弱于 DSH/iOS。
 - iOS 后台不保持连接；离线期间的事件只保证前台补推。
 - 没有账号体系、设备注册、端到端加密；这些不在本项目范围。
 
@@ -188,6 +188,7 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 100.x.y.z --allow
 ```bash
 node --test test/state-service.test.mjs
 node --test test/hosts-client.test.mjs
+python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 ```
 
-覆盖：健康检查、401、跨客户端读写、eventId 幂等、baseRev 409、身体工具落账、RemoteFusion 包装、重启后 rev/状态恢复；以及 DSH/iOS 宿主在 client 模式下把工具调用真正发到远端。
+覆盖：健康检查、401、跨客户端读写、eventId 幂等、baseRev 409、身体工具落账、RemoteFusion 包装、重启后 rev/状态恢复；以及 DSH/iOS 宿主在 client 模式下把工具调用真正发到远端、AstrBot 桥接的 eventId 与返回解析。

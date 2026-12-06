@@ -118,3 +118,43 @@ test('重启后 rev 与状态从事件日志/账本恢复', async () => {
   const entries = clientC.cachedState()?.memory?.entries ?? []
   assert.ok(entries.some((e) => e.text === 'state service 共享测试'))
 })
+
+test('离线队列持久化到磁盘，重启客户端后能 flush', async () => {
+  const queuePath = join(tmp, 'queue-persist.json')
+  await service.stop()
+
+  const offline = new StateClient({
+    baseUrl, token: TOKEN, deviceId: 'queue-device', queuePath,
+  })
+  const queued = await offline.submitEvent('memory.remember', {
+    text: 'queued before restart', weight: 0.3,
+  })
+  assert.equal(queued.queued, true)
+
+  const reloaded = new StateClient({
+    baseUrl, token: TOKEN, deviceId: 'queue-device', queuePath,
+  })
+  assert.equal(reloaded.queue.length, 1)
+
+  service = new StateService({
+    fusion: createContext({ host: 'test-server-3' }),
+    dataDir: join(tmp, 'state-service'),
+    host: '127.0.0.1',
+    port: 0,
+    auth: { mode: 'bearer', token: TOKEN },
+    allowCidrs: [],
+  })
+  await service.start()
+  baseUrl = `http://127.0.0.1:${service.address().port}`
+
+  const fresh = new StateClient({
+    baseUrl, token: TOKEN, deviceId: 'queue-device', queuePath,
+  })
+  const flushed = await fresh.flush()
+  assert.equal(flushed.flushed, 1)
+  assert.equal(fresh.queue.length, 0)
+
+  await fresh.refresh()
+  const entries = fresh.cachedState()?.memory?.entries ?? []
+  assert.ok(entries.some((e) => e.text === 'queued before restart'))
+})

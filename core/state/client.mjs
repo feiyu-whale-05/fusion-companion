@@ -29,6 +29,7 @@ export class StateClient {
     timeoutMs = 5000,
     offlineQueue = true,
     cachePath = null,
+    queuePath = null,
     fetchImpl = null,
   }) {
     this.baseUrl = String(baseUrl || '').trim().replace(/\/$/, '')
@@ -38,6 +39,7 @@ export class StateClient {
     this.timeoutMs = Number(timeoutMs) || 5000
     this.offlineQueue = offlineQueue !== false
     this.cachePath = cachePath
+    this.queuePath = queuePath || (cachePath ? cachePath.replace(/\.json$/, '.queue.json') : null)
     this.fetchImpl = fetchImpl || globalThis.fetch
     this.queue = []
     this.timer = null
@@ -50,6 +52,7 @@ export class StateClient {
       updatedAt: 0,
     }
     this.loadCache()
+    this.loadQueue()
   }
 
   // ---------------------------------------------------------------- cache
@@ -83,6 +86,29 @@ export class StateClient {
       renameSync(tmp, this.cachePath)
     } catch {
       // 缓存写失败不阻塞主链路。
+    }
+  }
+
+  loadQueue() {
+    if (!this.queuePath || !existsSync(this.queuePath)) return this
+    try {
+      const raw = JSON.parse(readFileSync(this.queuePath, 'utf8'))
+      this.queue = Array.isArray(raw) ? raw.filter((e) => e && typeof e === 'object') : []
+    } catch {
+      this.queue = []
+    }
+    return this
+  }
+
+  saveQueue() {
+    if (!this.queuePath) return
+    try {
+      mkdirSync(dirname(this.queuePath), { recursive: true })
+      const tmp = this.queuePath + '.tmp'
+      writeFileSync(tmp, JSON.stringify(this.queue, null, 2), 'utf8')
+      renameSync(tmp, this.queuePath)
+    } catch {
+      // 队列写失败不影响主链路；事件仍在内存里。
     }
   }
 
@@ -134,6 +160,9 @@ export class StateClient {
     this._applyState(state)
     this.cache.tools = Array.isArray(tools) ? tools : []
     this.saveCache()
+    if (this.queue.length) {
+      try { await this.flush() } catch { /* 409 / 网络失败：保留队列 */ }
+    }
     return this
   }
 
@@ -174,7 +203,7 @@ export class StateClient {
     } catch (err) {
       if (this.offlineQueue && !err.status) {
         this.queue.push(...list)
-        this.saveCache()
+        this.saveQueue()
         return { ok: false, queued: true, rev: this.cache.rev }
       }
       throw err
@@ -225,6 +254,7 @@ export class StateClient {
     const list = this.queue.slice()
     const res = await this._request('/v1/events', { method: 'POST', body: { events: list } })
     this.queue = []
+    this.saveQueue()
     this._applyState(res)
     return { flushed: list.length, rev: this.cache.rev }
   }

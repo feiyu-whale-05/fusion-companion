@@ -35,15 +35,22 @@ export const plugin: SnowLumaPlugin = {
       }
     })
 
-    // MCP 工具镜像统一工具表；工具名与 DSH 端一致
-    for (const tool of await core.listTools()) {
-      sdk.registerMcpTool({
-        name: tool.name,
-        description: tool.description,
-        parameters: tool.parameters,
-        handler: (args: Record<string, unknown>) => core.dispatch(tool.name, args),
+    // MCP 工具镜像统一工具表；工具名与 DSH 端一致。
+    // setup 保持同步：把注册放到 then 里，避免 SDK 不等待 async setup。
+    core.listTools()
+      .then((tools) => {
+        for (const tool of tools) {
+          sdk.registerMcpTool({
+            name: tool.name,
+            description: tool.description,
+            parameters: tool.parameters,
+            handler: (args: Record<string, unknown>) => core.dispatch(tool.name, args),
+          })
+        }
       })
-    }
+      .catch((err: unknown) => {
+        console.warn(`[fusion-snowluma] 工具表加载失败：${err instanceof Error ? err.message : String(err)}`)
+      })
   },
 }
 

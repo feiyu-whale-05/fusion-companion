@@ -13,8 +13,10 @@ from __future__ import annotations
 
 import json
 import os
+import time
 import urllib.error
 import urllib.request
+import uuid
 from typing import Any, Optional
 
 DEFAULT_BASE = os.environ.get("FUSION_BRIDGE_URL", "http://127.0.0.1:12742")
@@ -28,6 +30,7 @@ class CoreBridge:
         self.local_fallback = local_fallback
         self.token = token if token is not None else os.environ.get("FUSION_STATE_TOKEN", DEFAULT_TOKEN)
         self._reachable: Optional[bool] = None
+        self._rev = 0
 
     def _headers(self, with_json: bool = False) -> dict[str, str]:
         headers: dict[str, str] = {}
@@ -65,24 +68,54 @@ class CoreBridge:
             return None
 
     # ---------- 业务接口 ----------
+    def _submit(self, kind: str, payload: dict[str, Any]) -> Optional[dict]:
+        """走 /v1/events：带 eventId，服务端可幂等、可回 rev。"""
+        event = {
+            "id": uuid.uuid4().hex,
+            "type": kind,
+            "payload": payload,
+            "deviceId": "astrbot",
+            "at": int(time.time() * 1000),
+        }
+        res = self._post("/v1/events", {"events": [event]})
+        if res is not None:
+            self._rev = int(res.get("rev") or self._rev)
+        return res
+
+    @staticmethod
+    def _first_result(res: Optional[dict]) -> Optional[dict]:
+        if not res:
+            return None
+        results = res.get("results") or []
+        if results and isinstance(results[0], dict):
+            return results[0].get("result")
+        return None
+
     def accept_inbound(self, msg: dict[str, Any]) -> dict[str, Any]:
         """入站消息递内核；返回 {accepted, injection, mood}。"""
-        res = self._post("/api/fusion/inbound", msg)
+        res = self._submit("channel.inbound", msg)
+        result = self._first_result(res) or {}
         if res is not None:
-            return res
+            return {
+                "accepted": bool(result.get("accepted")),
+                "injection": res.get("injection") or "",
+                "mood": (res.get("state") or {}).get("mood"),
+            }
         return {"accepted": self.local_fallback, "injection": "", "mood": None, "fallback": True}
 
     def apply_judge(self, judge: dict[str, Any]) -> Optional[dict]:
         """一轮结束后的心情判定入库。"""
-        return self._post("/api/fusion/mood/judge", judge)
+        return self._first_result(self._submit("mood.judge", judge))
 
     def schedule_reach(self, item: dict[str, Any]) -> Optional[dict]:
         """主动触达留话。"""
-        return self._post("/api/fusion/reach", item)
+        return self._first_result(self._submit("reach.schedule", item))
 
     def snapshot(self) -> dict[str, Any]:
-        res = self._get("/api/fusion/state")
-        return res or {"fallback": True}
+        res = self._get("/v1/state")
+        if res is not None:
+            return res.get("state") or {"rev": self._rev}
+        return self._get("/api/fusion/state") or {"fallback": True}
 
     @property
     def reachable(self) -> Optional[bool]:

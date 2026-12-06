@@ -7,16 +7,16 @@
 - [x] 统一内核：八域门面、14 个工具、注入分段、事件总线。
 - [x] 五个宿主骨架：DSH / AstrBot / NapCat / SnowLuma / iOS。
 - [x] `fusion-state` 状态服务：rev、eventId 幂等、baseRev 409、bearer/CIDR、可选 TLS。
-- [x] DSH / iOS `client` 模式；AstrBot / SnowLuma 带 token 的兼容桥接。
+- [x] DSH / iOS `client` 模式；AstrBot / SnowLuma 带 token 的 `/v1/events` 桥接。
 - [x] 冒烟 + 状态服务 + 宿主 client 测试。
 - [x] 社区文件与 CI。
 
 ## 下一步（P1）
 
 - [ ] **状态 WAL**：`events.jsonl` 从审计日志升级为快照 + 重放，消除「状态已写、事件未写」窗口。
-- [ ] **AstrBot / SnowLuma 切 `/v1/events`**：带 `eventId` / `baseRev`，不再只走兼容端点。
+- [x] AstrBot / SnowLuma 切 `/v1/events`（eventId 已用；`baseRev` 重放待补）。
 - [ ] **reach 广播**：服务端按设备路由 `reach:deliver`，避免多端重复开口。
-- [ ] **iOS 队列持久化**：前台补推、断网重连、后台挂起恢复。
+- [x] iOS 队列持久化（`state-client/<device>.queue.json`）；前台补推/断网重连已验证，后台恢复待真机。
 - [ ] **DSH 真机联调**：真实 profile 里的 `tools.register`、`systemPrompt.context`、Web 路由签名。
 - [ ] **vendor 引擎接线**：先接 `soma` / `zones`，再扩到 ledger / evolving / palace。
 

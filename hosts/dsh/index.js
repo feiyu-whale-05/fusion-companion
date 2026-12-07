@@ -19,6 +19,9 @@ import { registerRoutes } from './routes.js'
 export const inject = ['tools', 'systemPrompt', 'webServer', 'agents', 'llm', 'timer']
 export const name = 'fusion-companion'
 
+/** 同一进程内让 dsh-go 等变体拿到本插件创建的 FusionContext。 */
+export const fusionContexts = new WeakMap()
+
 const API_PREFIX = config().hosts?.dsh?.apiPrefix ?? '/api/fusion'
 
 export function apply(ctx) {
@@ -46,6 +49,8 @@ export function apply(ctx) {
   } else {
     fusion = createContext({ host: 'dsh' })
   }
+
+  fusionContexts.set(ctx, fusion)
 
   // 1. 统一工具表 → DSH 工具注册
   const cleanups = fusion.tools.list().map((def) => {

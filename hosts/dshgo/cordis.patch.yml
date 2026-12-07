@@ -1,0 +1,6 @@
+# DSH Go / Android 变体：插入一条 bundle；name 必须等于 package.json 的 name。
+- insert:
+    - id: fusion-companion-dshgo
+      name: fusion-companion-dshgo
+      config:
+        enabled: true

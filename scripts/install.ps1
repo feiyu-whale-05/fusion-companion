@@ -14,8 +14,8 @@ $IssueTemplate  = Join-Path $ScriptDir 'issue-template.md'
 
 $Env:FUSION_REPO_URL = if ($Env:FUSION_REPO_URL) { $Env:FUSION_REPO_URL } else { '' }
 
-$PlatformLabels = @('DSH 主端', 'AstrBot 端', 'NapCat 端', 'SnowLuma 端', 'iOS（Fish Pocket）端')
-$PlatformKeys   = @('dsh', 'astrbot', 'napcat', 'snowluma', 'ios')
+$PlatformLabels = @('DSH 主端', 'AstrBot 端', 'NapCat 端', 'SnowLuma 端', 'iOS（Fish Pocket）端', 'Android DSH Go')
+$PlatformKeys   = @('dsh', 'astrbot', 'napcat', 'snowluma', 'ios', 'dshgo')
 
 function Write-Log($m)  { Write-Host "`n[Fusion] $m" -ForegroundColor Cyan }
 function Write-Warn2($m){ Write-Host "`n[注意] $m" -ForegroundColor Yellow }
@@ -163,7 +163,7 @@ function Choose-Platform {
   $choice = Read-Host '请选择编号'
   switch ($choice) {
     '0' { Stop-Install 0 }
-    { $_ -in '1','2','3','4','5' } { Install-Platform $PlatformKeys[[int]$choice - 1] }
+    { $_ -in '1','2','3','4','5','6' } { Install-Platform $PlatformKeys[[int]$choice - 1] }
     default { Write-Err '无效选择。'; Choose-Platform }
   }
 }
@@ -197,6 +197,15 @@ function Install-Platform($key) {
       node (Join-Path $RootDir 'scripts/check-install.mjs') (Join-Path $target 'hosts/dsh/index.js')
       if ($LASTEXITCODE -ne 0) { Write-Warn2 'DSH 入口 import 冒烟失败，请检查 target 是否包含 core/ 与 config/。' }
       Write-Warn2 "DSH 插件页 → 添加插件 → 指向 $target/hosts/dsh；重启一次 DSH。"
+    }
+    'dshgo' {
+      $target = if ($Env:DSH_GO_HOME) { Join-Path $Env:DSH_GO_HOME 'fusion-companion' } else { Join-Path $HOME '.dsh/dsh-go/fusion-companion' }
+      $userInput = Read-Host "Android DSH Go 包目录（回车用 $target）"
+      if ($userInput) { $target = $userInput }
+      Copy-PackageRoot $target
+      node (Join-Path $RootDir 'scripts/check-install.mjs') (Join-Path $target 'hosts/dshgo/index.js')
+      if ($LASTEXITCODE -ne 0) { Write-Warn2 'DSH Go 入口 import 冒烟失败，请检查 target 是否包含 core/、config/、hosts/dsh。' }
+      Write-Warn2 "在 DSH Go 的终端执行：dsh plugin --profile web add $target/hosts/dshgo；然后在 App 插件页启用。"
     }
     'astrbot' {
       $target = if ($Env:ASTRBOT_DATA) { Join-Path $Env:ASTRBOT_DATA 'plugins/fusion-companion' } else { Join-Path $HOME 'AstrBot/data/plugins/fusion-companion' }

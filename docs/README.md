@@ -5,7 +5,8 @@
 | 文档 | 内容 |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 分层、事件总线、注入、工具面、状态服务位置 |
-| [HOSTS.md](HOSTS.md) | DSH / AstrBot / NapCat / SnowLuma / iOS 的契约与安装 |
+| [HOSTS.md](HOSTS.md) | DSH / DSH Go / AstrBot / NapCat / SnowLuma / iOS 的契约与安装 |
+| [DSHGO.md](DSHGO.md) | Android DSH Go：原生状态条/面板、安装、降级 |
 | [STATE-SERVICE.md](STATE-SERVICE.md) | 跨端共享状态：协议、鉴权、VPN 示例、限制 |
 | [CONFIG.md](CONFIG.md) | 配置文件位置、modules/inject/hosts/stateService 字段 |
 | [DATA.md](DATA.md) | 状态目录、字段、存档纪律、时间补推 |
@@ -15,7 +16,7 @@
 
 ## 按任务找
 
-- **第一次装**：根目录 [README.md](../README.md) → [HOSTS.md](HOSTS.md)。
+- **第一次装**：根目录 [README.md](../README.md) → [HOSTS.md](HOSTS.md)；Android 看 [DSHGO.md](DSHGO.md)。
 - **多端共享**：[STATE-SERVICE.md](STATE-SERVICE.md) → [TROUBLESHOOTING.md](TROUBLESHOOTING.md)。
 - **改代码**：[ARCHITECTURE.md](ARCHITECTURE.md) → [STATUS.md](STATUS.md) → [CONTRIBUTING.md](../CONTRIBUTING.md)。
 - **看许可证**：[THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)、[upstream/manifest.json](../upstream/manifest.json)。

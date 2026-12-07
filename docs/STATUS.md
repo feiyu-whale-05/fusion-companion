@@ -11,12 +11,13 @@
 | 角色/外观/语音/触达/通道门面 | 人设卡、外观状态与待办、TTS/STT 抽象、唤醒池与静默窗、OneBot 群策略 | ✅ 完成 |
 | 工具注册表 | 跨端同名同义，DSH/NapCat/SnowLuma 三侧调度打通 | ✅ 完成 |
 | DSH 主端 | `apply(ctx)` 挂载工具/注入/路由/事件；cordis patch；面板客户端 | ✅ 骨架完成，契约对齐上游 |
+| Android DSH Go | `hosts/dshgo` 复用 DSH Host + `dshGo` 状态条/原生面板 | ✅ 入口/视图/模拟 context 测试通过；待真机 |
 | AstrBot 端 | Star 壳 + HTTP 桥接 + 本地降级；按 4.24.2+ API 重写（event_message_type/is_private_chat/on_llm_request） | ✅ 代码完成，待真机验证 |
 | NapCat 端 | 独立 OneBot v11 客户端 + 内核 HTTP 服务（state/tools/inbound/judge/reach） | ✅ 联调通过 |
 | SnowLuma 端 | TS 插件 + MCP 工具镜像 + 内核客户端 | ✅ 骨架完成，待按所装 SDK 版本对齐装饰器 |
 | iOS 端（Fish Pocket） | 纯 JS 插件入口 + patch 条目 + 可选原生接缝；复用 DSH 工具/注入/路由 | ✅ 骨架完成，待真机/自编译引擎联调 |
 | 一键安装脚本 | sh/ps1/bat/scpt/app；完整包根复制 + 入口 import 冒烟 + 哈希/冒烟门禁 | ✅ DSH/iOS 临时目标实测通过；Windows/macOS 未真机 |
-| 跨端状态服务 | `core/state/` + `scripts/state-service.mjs`：HTTP 事件 API、rev、eventId 幂等、baseRev 409、bearer/CIDR、DSH/iOS client 模式；AstrBot/SnowLuma 已切 `/v1/events`；iOS 队列持久化 | ✅ P0 完成，状态 17 + 核心 9 + 宿主 2 + AstrBot 桥接 3 + 事件日志 2 条测试通过 |
+| 跨端状态服务 | `core/state/` + `scripts/state-service.mjs`：HTTP 事件 API、rev、eventId 幂等、baseRev 409、bearer/CIDR、DSH/iOS client 模式；AstrBot/SnowLuma 已切 `/v1/events`；iOS 队列持久化 | ✅ P0 完成，状态 17 + 核心 9 + 宿主 2 + DSH Go 3 + AstrBot 桥接 3 + 事件日志 2 条测试通过 |
 | 安全审计修复 | trustProxy/Origin/Content-Type、health 脱敏、配置脱敏/白名单、deviceId 清洗、LICENSE 纯 MIT | ✅ 首批完成，TOP5 其余见 ROADMAP |
 | 溯源清单 | 12 仓 + iOS 宿主平台 → 模块/许可证/路径/工具对照 | ✅ 完成 |
 

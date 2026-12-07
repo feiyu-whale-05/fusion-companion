@@ -178,7 +178,7 @@ emit_issue() {
 choose_platform() {
   echo
   log "冒烟测试通过。请选择要安装到的平台："
-  printf '  1) DSH 主端\n  2) AstrBot 端\n  3) NapCat 端\n  4) SnowLuma 端\n  5) iOS（Fish Pocket）端\n  0) 退出（不安装）\n'
+  printf '  1) DSH 主端\n  2) AstrBot 端\n  3) NapCat 端\n  4) SnowLuma 端\n  5) iOS（Fish Pocket）端\n  6) Android DSH Go\n  0) 退出（不安装）\n'
   local choice
   read -r -p "请选择编号: " choice
   case "$choice" in
@@ -188,6 +188,7 @@ choose_platform() {
     3) install_platform napcat ;;
     4) install_platform snowluma ;;
     5) install_platform ios ;;
+    6) install_platform dshgo ;;
     *) err "无效选择。"; choose_platform ;;
   esac
 }
@@ -224,6 +225,14 @@ install_platform() {
       copy_package_root "$target"
       node "$ROOT_DIR/scripts/check-install.mjs" "$target/hosts/dsh/index.js" || warn "DSH 入口 import 冒烟失败，请检查 target 是否包含 core/ 与 config/。"
       warn "DSH 插件页 → 添加插件 → 指向 $target/hosts/dsh；重启一次 DSH。"
+      ;;
+    dshgo)
+      local target="${DSH_GO_HOME:-$HOME/.dsh/dsh-go}/fusion-companion"
+      read -r -p "Android DSH Go 包目录（回车用 $target）: " input
+      [ -n "$input" ] && target="$input"
+      copy_package_root "$target"
+      node "$ROOT_DIR/scripts/check-install.mjs" "$target/hosts/dshgo/index.js" || warn "DSH Go 入口 import 冒烟失败，请检查 target 是否包含 core/、config/、hosts/dsh。"
+      warn "在 DSH Go 的终端执行：dsh plugin --profile web add $target/hosts/dshgo；然后在 App 插件页启用。"
       ;;
     astrbot)
       local target="${ASTRBOT_DATA:-$HOME/AstrBot/data}/plugins/fusion-companion"

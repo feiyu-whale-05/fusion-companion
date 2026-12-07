@@ -1,0 +1,60 @@
+{
+  "name": "fusion-companion-dshgo",
+  "version": "0.1.0",
+  "description": "共栖 · Fusion Companion 的 Android DSH Go 变体：复用 DSH 主端逻辑，并提供原生状态条与面板。",
+  "type": "module",
+  "main": "./index.js",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "view.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=22.19",
+    "dsh": ">=0.2.1-rc.2 <0.3.0-0"
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "共栖",
+      "en": "Fusion Companion"
+    },
+    "icon": "heart",
+    "contributes": {
+      "composer.strip": [
+        {
+          "id": "fusion-status",
+          "icon": "heart",
+          "panel": "fusion-panel",
+          "text": {
+            "zh": "共栖 · 正在呼吸",
+            "en": "Fusion · breathing"
+          }
+        }
+      ],
+      "panels": [
+        {
+          "id": "fusion-panel",
+          "title": {
+            "zh": "共栖",
+            "en": "Fusion Companion"
+          },
+          "icon": "heart",
+          "placement": ["session.tab", "features"]
+        }
+      ]
+    }
+  }
+}

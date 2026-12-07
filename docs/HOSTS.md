@@ -1,4 +1,4 @@
-# 五端宿主契约与安装
+# 六端宿主契约与安装
 
 ## 1. DSH 主端（中心）
 
@@ -25,7 +25,7 @@
 
 **插件契约**（AstrBot ≥ 4.24.2）：
 - `metadata.yaml`：插件名/描述/支持平台/版本约束。
-- `main.py`：`@register` 装饰的 `Star` 子类；`@filter.on_message()` 收消息；`@filter.command('fusion_state')` 看快照。
+- `main.py`：`@register` 装饰的 `Star` 子类；`@filter.event_message_type(filter.EventMessageType.ALL)` 收消息；`@filter.on_llm_request()` 注入；`@filter.command('fusion_state')` 看快照。
 - `bridge.py`：`CoreBridge` 走 HTTP 调内核服务；不可达返回 `fallback:true`，本地心情模块兜底。
 
 **链路**：
@@ -102,7 +102,7 @@ npm run build   # tsc 输出 dist/
 
 **插件契约**：
 - `index.mjs`：`export const name`、`export const inject`、`export function apply(ctx)`。
-- `ios.patch.yml`：`insert` 一条 `{id, name: './plugins/fusion-companion-ios/index.mjs'}`，口径对齐 `engine/ios.patch.yml`。
+- `ios.patch.yml`：`insert` 一条 `{id, name: './plugins/fusion-companion-ios/hosts/ios/index.mjs'}`，口径对齐 `engine/ios.patch.yml`。
 - `native.mjs`：可选原生 addon（`dsh_ios_native`）探测接缝，缺席静默降级。
 
 **挂载内容**：与 DSH 主端同一套工具表、注入分段与路由（前缀 `/api/fusion-ios`）；入站走会话事件；主动触达定时器只在引擎存活期间运行。
@@ -120,6 +120,33 @@ npm run build   # tsc 输出 dist/
 **安装**：把**完整包根**（含 `core/`、`config/`、`hosts/`）放到 Fish Pocket `engine/plugins/fusion-companion-ios/`；patch 条目 `name` 指向 `./plugins/fusion-companion-ios/hosts/ios/index.mjs`，并入 `engine/ios.patch.yml` 后构建引擎。只拷 `hosts/ios` 会缺 `../../core/`。详见 `hosts/ios/README.md`。
 
 **跨端 client 模式**：同 `config.stateService.role=client` + `client.serverUrl`。iOS 只在前台拉取/提交，后台挂起期间不保持连接；离线队列只在进程内，重启不保证保留。
+
+
+## 6. Android · DSH Go
+
+目录：`hosts/dshgo/`
+
+**宿主背景**：[DSH Go](https://github.com/ccch1mneyyy/dsh-Go) 是 Android 上的 DSH 客户端，本机引擎仍是 DSH Cordis。普通 DSH 插件可直接运行；`dsh-go-bridge` 额外提供输入框胶囊、消息菜单、状态条和原生面板。
+
+**插件契约**：
+- 复用 `hosts/dsh` 的 Host 逻辑：`index.js` 先调用 `applyDsh(ctx)`，工具、注入、路由、事件与桌面端一致。
+- `package.json` 增加 `dshGo` 清单：一个 `composer.strip`、一个 `panels` 条目。
+- `ctx.inject(['dshGo'], ...)` 注册 `panel()` / `strip()`；没有桥接的普通 DSH 上回调不执行，插件自动退回普通 DSH 形态。
+- 原生视图在 `view.js`，只读快照，每 5 秒推一次；不执行 App 端代码。
+
+**安装**：
+1. 安装器选 `6) Android DSH Go`，或把**完整包根**放到 Android 本机环境。
+2. 在 DSH Go 的终端执行：
+
+   ```sh
+   dsh plugin --profile web add /绝对路径/fusion-companion/hosts/dshgo
+   ```
+
+3. 在 App 插件页启用；对话页/全部功能里出现「共栖」面板，输入框上方出现状态条。
+
+**降级**：没有 `dshGo` 服务（桌面 DSH、旧版 DSH Go）时，原生状态条/面板不显示，工具与注入照常。原生面板只读，不申请剪贴板、消息或无障碍权限。
+
+**不要**在同一个 profile 里同时装 `hosts/dsh` 与 `hosts/dshgo`，两者都会注册同一套工具。
 
 ## 跨端一致性约定
 

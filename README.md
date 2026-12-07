@@ -69,7 +69,7 @@ DSH、AstrBot、QQ 生态里的陪伴插件，大多各自维护一套身体、�
 | **reach** | 主动开口、唤醒池、静默窗、按会话消费 |
 | **channel** | OneBot、QQ 私聊白名单、群 @ 窗口、消息补回 |
 
-配套：**14 个统一工具**（6 身体 + 5 记忆 + 3 心情）、五个宿主、一个可选的跨端状态服务。
+配套：**14 个统一工具**（6 身体 + 5 记忆 + 3 心情）、五个宿主家族（含 Android DSH Go）、一个可选的跨端状态服务。
 核心零第三方依赖，纯 Node ESM；`core/` 不 import 任何 DSH 符号。
 
 ## 架构
@@ -98,11 +98,11 @@ DSH、AstrBot、QQ 生态里的陪伴插件，大多各自维护一套身体、�
 - **外部依赖失败只降级**：桥接不可达 → 本地模块；语音缺失 → 文本；通道未配 → 内核照常运转。
 - **跨端共享是显式选项**：默认只落本机；要共享时由你提供 VPN/局域网和 token。
 
-## 五个宿主
+## 五个宿主家族
 
 | 宿主 | 形态 | 状态 |
 |---|---|---|
-| **DSH** | Cordis bundle：工具、注入、Web 路由、事件钩子 | ✅ 主端；安装/入口 import 已实测 |
+| **DSH / DSH Go** | Cordis bundle：工具、注入、Web 路由、事件钩子；Android 版额外带原生状态条/面板 | ✅ DSH 安装实测；DSH Go 入口/原生面板测试通过 |
 | **AstrBot** | Python Star + HTTP 桥接；不可达时本地心情模块 | ✅ 按 4.24.2+ API 重写；待真机 |
 | **NapCat** | 独立 OneBot v11 进程；可选 HTTP token | ✅ 可启动；默认不回注入 |
 | **SnowLuma** | TypeScript + MCP 工具镜像 | ⚠️ 骨架；SDK 版本待对齐 |
@@ -145,6 +145,7 @@ bash scripts/install.sh
 - **iOS**：选 `5`。把 `hosts/ios/ios.patch.yml` 的条目并入 `engine/ios.patch.yml`，再构建引擎。
 - **NapCat**：选 `3`。运行 `<target>/hosts/napcat/standalone.mjs --napcat ...`。
 - **AstrBot**：选 `2`。把目录放进 `AstrBot/data/plugins/`，重载插件。
+- **Android DSH Go**：选 `6`。在 DSH Go 终端执行 `dsh plugin --profile web add <target>/hosts/dshgo`，再在 App 插件页启用。
 
 手动验证：
 
@@ -154,6 +155,7 @@ node --test test/state-service.test.mjs
 node --test test/core-fixes.test.mjs
 node --test test/event-store.test.mjs
 node --test test/hosts-client.test.mjs
+node --test test/dshgo.test.mjs
 python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 ```
 
@@ -161,11 +163,11 @@ python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 
 这是一个**可安装、可启动的实验性内核**，不是生产级产品：
 
-- ✅ 统一内核、14 工具、五端骨架；DSH/iOS 安装与入口 import 实测通过。
+- ✅ 统一内核、14 工具、宿主骨架；DSH / DSH Go / iOS 安装与入口 import 实测通过。
 - ✅ 状态服务：rev、幂等、409、gap、离线队列、Bearer/CIDR、trustProxy、配置脱敏。
 - ✅ 人设正文注入、reach 日重置/会话过滤、body_dim 零值、mood 默认维度等审计修复。
 - ⚠️ 12 个上游的源码/接缝已在仓库，但 vendor 引擎还没全部接到门面；当前门面用最小状态兜底。
-- ⚠️ DSH 面板 slot、AstrBot 真机、iOS 真机、Windows 安装器尚未逐项验证。
+- ⚠️ DSH Go 真机、DSH 面板 slot、AstrBot 真机、iOS 真机、Windows 安装器尚未逐项验证。
 - ⚠️ 许可证是混合的（MIT + AGPL/GPL/自有许可），分发前读 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 目录
@@ -185,6 +187,7 @@ upstream/            12 仓溯源与许可证
 | 我想…… | 入口 |
 |---|---|
 | 装到某个宿主 | [docs/HOSTS.md](docs/HOSTS.md) |
+| 在 Android DSH Go 里用 | [docs/DSHGO.md](docs/DSHGO.md) |
 | 多端共享状态 | [docs/STATE-SERVICE.md](docs/STATE-SERVICE.md) |
 | 改代码 / 看契约 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | 查配置字段 | [docs/CONFIG.md](docs/CONFIG.md) |

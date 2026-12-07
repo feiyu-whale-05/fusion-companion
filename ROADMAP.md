@@ -5,7 +5,7 @@
 ## 现在（P0）
 
 - [x] 统一内核：八域门面、14 个工具、注入分段、事件总线。
-- [x] 五个宿主骨架：DSH / AstrBot / NapCat / SnowLuma / iOS。
+- [x] 宿主骨架：DSH / DSH Go (Android) / AstrBot / NapCat / SnowLuma / iOS。
 - [x] `fusion-state` 状态服务：rev、eventId 幂等、baseRev 409、bearer/CIDR、可选 TLS。
 - [x] DSH / iOS `client` 模式；AstrBot / SnowLuma 带 token 的 `/v1/events` 桥接。
 - [x] 冒烟 + 状态服务 + 宿主 client 测试。
@@ -17,7 +17,7 @@
 - [x] AstrBot / SnowLuma 切 `/v1/events`（eventId 已用；`baseRev` 重放待补）。
 - [ ] **reach 广播**：服务端按设备路由 `reach:deliver`，避免多端重复开口。
 - [x] iOS 队列持久化（`state-client/*.queue.json`）；前台补推/断网重连已验证，后台恢复待真机。
-- [ ] **DSH 真机联调**：真实 profile 里的 `tools.register`、`systemPrompt.context`、Web 路由签名。
+- [ ] **DSH / DSH Go 真机联调**：真实 profile 里的 `tools.register`、`systemPrompt.context`、Web 路由签名；DSH Go 原生面板。
 - [ ] **vendor 引擎接线**：先接 `soma` / `zones`，再扩到 ledger / evolving / palace。
 - [x] 安全审计首批：`trustProxy`/Origin/Content-Type、health 脱敏、配置脱敏/白名单、deviceId 清洗、LICENSE 纯 MIT。
 - [x] AstrBot API 重写：`event_message_type(ALL)`、`is_private_chat`、`is_wake_up`、`on_llm_request` 注入；待真机。

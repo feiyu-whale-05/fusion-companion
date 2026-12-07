@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>One her, waking across five worlds.</strong><br>
-  <sub>A cross-host companion kernel for DSH, AstrBot, NapCat, SnowLuma and iOS.</sub>
+  <sub>A cross-host companion kernel for DSH / DSH Go, AstrBot, NapCat, SnowLuma and iOS.</sub>
 </p>
 
 <p align="center">
@@ -49,7 +49,7 @@ The core is dependency-free Node ESM and does not import DSH symbols.
 
 | Host | Form | Status |
 |---|---|---|
-| DSH | Cordis bundle: tools, injection, web routes, events | ✅ install/import tested |
+| DSH / DSH Go | Cordis bundle; Android variant adds a native strip and panel | ✅ DSH install tested; DSH Go entry/panel tested |
 | AstrBot | Python Star + HTTP bridge | ✅ API rewritten for 4.24.2+; device test pending |
 | NapCat | standalone OneBot v11 process | ✅ starts; no injection echo by default |
 | SnowLuma | TypeScript + MCP tool mirror | ⚠️ skeleton; SDK alignment pending |
@@ -75,6 +75,7 @@ bash scripts/install.sh
 ```
 
 Choose `1` for DSH, then point **Plugins → Add plugin** at `<target>/hosts/dsh` and restart DSH.
+Choose `6` for Android DSH Go, then run `dsh plugin --profile web add <target>/hosts/dshgo` in its terminal.
 Choose `5` for iOS and merge `hosts/ios/ios.patch.yml` into `engine/ios.patch.yml`.
 
 ```bash
@@ -88,12 +89,12 @@ node --test test/hosts-client.test.mjs
 ## Status
 
 Installable and runnable as an experimental kernel, not production-ready. Vendor engines are preserved
-but not fully wired; DSH panel slots, AstrBot/iOS real devices and Windows installer are unverified.
+but not fully wired; DSH Go/DSH panel slots, AstrBot/iOS real devices and Windows installer are unverified.
 Licenses are mixed (MIT + AGPL/GPL/custom); read [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Docs
 
-[HOSTS](docs/HOSTS.md) · [STATE-SERVICE](docs/STATE-SERVICE.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) ·
+[HOSTS](docs/HOSTS.md) · [DSH Go](docs/DSHGO.md) · [STATE-SERVICE](docs/STATE-SERVICE.md) · [ARCHITECTURE](docs/ARCHITECTURE.md) ·
 [CONFIG](docs/CONFIG.md) · [TROUBLESHOOTING](docs/TROUBLESHOOTING.md) · [STATUS](docs/STATUS.md) ·
 [ROADMAP](ROADMAP.md)
 

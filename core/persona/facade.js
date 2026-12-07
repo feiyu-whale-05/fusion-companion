@@ -42,8 +42,11 @@ export class PersonaFacade {
   /** 当前生效人设提示词段（注入用）。 */
   injectLines() {
     const s = this.load()
-    if (!s.personaText) return []
-    return [`【角色】${s.name || '她'}｜称呼 ${s.nick || '你'}｜模式 ${s.mode}`]
+    const text = String(s.personaText || '').trim()
+    if (!text) return []
+    const head = `【角色】${s.name || '她'}｜称呼 ${s.nick || '你'}｜模式 ${s.mode}`
+    const body = text.length > 500 ? `${text.slice(0, 500)}…` : text
+    return [head, body]
   }
 
   setPatch(patch = {}) {

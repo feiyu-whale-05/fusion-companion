@@ -30,6 +30,14 @@
 ### Fixed
 
 - 批量 `baseRev` 只在整批前校验，避免“第一条已提交、第二条 409”的半批。
+- `trustProxy` 默认 false；Tunnel/反代带 `X-Forwarded-For` 时未显式开启直接 403，开启时必须 bearer。
+- POST 强制 `application/json`，并拒绝跨站 Origin / Sec-Fetch-Site；`/v1/health` 只返回 `{ok:true}`。
+- DSH 配置 GET 脱敏 token，POST 只接受已知顶层键、同源 JSON、原子写入。
+- 人设正文现在会注入；channel 接受宿主传入的 `senderId`；reach 日上限跨日重置并按会话消费。
+- `body_dim` 保留 0；mood 默认走 `calm`，未知维度明确返回 `unknown-dim`。
+- NapCat：`--port 0` 生效；默认不回注入（需 `--echo`）；畸形 Host 返回 400。
+- `deviceId` 清洗，避免 cachePath 路径穿越。
+- LICENSE 恢复纯 MIT 文本；第三方声明保留在 `THIRD_PARTY_NOTICES.md`。
 - `--insecure` 现在真的允许 `mode=none` 的非回环匿名访问（仍受 CIDR 限制）。
 - 启动时截断 `events.jsonl` 未写完的尾部半条，避免后续追加粘连。
 - `/v1/state?since=` 历史不足时返回 `gap: true` 与 `oldestAvailableRev`，不再静默给不完整增量。

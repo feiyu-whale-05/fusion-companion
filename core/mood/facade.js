@@ -90,9 +90,10 @@ export class MoodFacade {
   /** 记一笔情绪现行（身体/对话直接进料，不等模型判定）。 */
   feel(ev = {}) {
     const s = this.load()
-    const dim = ev.kindId ?? 'joy'
-    if (dim in s.dims) s.dims[dim] = clampNum(s.dims[dim] + (ev.intensity ?? 30) * 0.3, 0, 100, s.dims[dim])
-    this.bus?.emit('mood:event', ev)
+    const dim = ev.kindId ?? 'calm'
+    if (!(dim in s.dims)) return { dim, value: null, reason: 'unknown-dim' }
+    s.dims[dim] = clampNum(s.dims[dim] + (ev.intensity ?? 30) * 0.3, 0, 100, s.dims[dim])
+    this.bus?.emit('mood:event', { ...ev, kindId: dim })
     this.save()
     return { dim, value: s.dims[dim] }
   }
@@ -139,7 +140,7 @@ export class MoodFacade {
     return [
       {
         name: 'mood_check',
-        description: '读此刻心情档位、七维数值与最近时间线。',
+        description: '读此刻心情档位、八维数值与最近时间线。',
         parameters: { type: 'object', properties: {} },
         execute: () => this.snapshot(),
       },
@@ -177,7 +178,7 @@ function moodLabel(m) {
 }
 
 function dominantDim(dims) {
-  return Object.entries(dims).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'joy'
+  return Object.entries(dims).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'calm'
 }
 
 function dimName(k) {

@@ -83,6 +83,8 @@ $FUSION_HOME/config/config.json     用户覆盖（DSH：$DSH_HOME/fusion/config
 | `auth.tokenEnv` | token 环境变量名；也可用 `tokensFile` |
 | `auth.allowAnonymous` | `--insecure` 打开；只应在隔离 VPN 内网临时用 |
 | `tls` | 内置 HTTPS；也可交给反代 |
+| `trustProxy` | 默认 false；Tunnel/反代场景显式开，且必须 bearer |
+| `allowedOrigins` | 允许的浏览器 Origin；默认空（同源仍放行） |
 | `client.serverUrl` | 可写完整 URL 或 `host:port` |
 | `client.deviceId` | 每台设备唯一 |
 | `client.offlineQueue` | 网络失败时事件是否排队 |

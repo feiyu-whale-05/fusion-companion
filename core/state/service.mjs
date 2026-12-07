@@ -30,6 +30,8 @@ export class StateService {
     allowCidrs = [],
     tls = null,
     historyLimit = 2000,
+    trustProxy = false,
+    allowedOrigins = [],
     logger = console,
   }) {
     this.fusion = fusion
@@ -38,6 +40,8 @@ export class StateService {
     this.auth = auth ?? {}
     this.allowCidrs = allowCidrs ?? []
     this.tls = tls
+    this.trustProxy = Boolean(trustProxy)
+    this.allowedOrigins = Array.isArray(allowedOrigins) ? allowedOrigins : []
     this.logger = logger
     this.store = new EventStore(dataDir, { historyLimit })
     this.server = null
@@ -70,6 +74,9 @@ export class StateService {
 
   async start() {
     if (this.server) return this
+    if (this.trustProxy && (this.auth?.mode || 'none') !== 'bearer') {
+      throw new Error('trustProxy requires bearer auth; do not trust proxy headers in none mode')
+    }
     this.store.open()
     if (this.store.repairs.length) {
       this.logger?.warn?.('[fusion-state] repaired event log', this.store.repairs)
@@ -134,19 +141,33 @@ export class StateService {
 
   async _handle(req, res) {
     const url = new URL(req.url || '/', 'http://localhost')
-    const remote = normalizeIp(req.socket.remoteAddress)
+    const socketIp = normalizeIp(req.socket.remoteAddress)
+    const proxiedIp = this._forwardedIp(req)
+    if (proxiedIp && !this.trustProxy) {
+      return this._json(res, 403, { ok: false, error: 'proxy-not-trusted' })
+    }
+    const remote = this.trustProxy ? (proxiedIp || socketIp) : socketIp
 
     if (!this._networkAllowed(remote)) {
       return this._json(res, 403, { ok: false, error: 'network-not-allowed' })
     }
 
-    if (req.method === 'GET' && url.pathname === '/v1/health') {
-      return this._json(res, 200, {
-        ok: true, rev: this.store.rev, uptimeMs: Date.now() - this.startedAt, host: this.host, port: this.port,
-      })
+    if (!this._originAllowed(req)) {
+      return this._json(res, 403, { ok: false, error: 'origin-not-allowed' })
     }
 
-    const principal = this._authenticate(req)
+    if (req.method === 'GET' && url.pathname === '/v1/health') {
+      return this._json(res, 200, { ok: true })
+    }
+
+    if (req.method === 'POST') {
+      const ct = String(req.headers['content-type'] || '').toLowerCase()
+      if (!ct.includes('application/json')) {
+        return this._json(res, 415, { ok: false, error: 'json-content-type-required' })
+      }
+    }
+
+    const principal = this._authenticate(req, remote)
     if (!principal) return this._json(res, 401, { ok: false, error: 'unauthorized' })
 
     // 统一协议
@@ -349,15 +370,33 @@ export class StateService {
     }
   }
 
+  _forwardedIp(req) {
+    const xff = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim()
+    const real = String(req.headers['x-real-ip'] || '').trim()
+    return normalizeIp(xff || real || '')
+  }
+
+  _originAllowed(req) {
+    if (String(req.headers['sec-fetch-site'] || '').toLowerCase() === 'cross-site') return false
+    const origin = String(req.headers.origin || '').trim()
+    if (!origin) return true
+    if (this.allowedOrigins.includes(origin)) return true
+    try {
+      const u = new URL(origin)
+      return u.host === String(req.headers.host || '')
+    } catch {
+      return false
+    }
+  }
+
   _networkAllowed(remote) {
     if (!remote || LOOPBACK.has(remote) || remote.startsWith('127.')) return true
     if (!this.allowCidrs.length) return false
     return this.allowCidrs.some((cidr) => cidrContains(cidr, remote))
   }
 
-  _authenticate(req) {
+  _authenticate(req, remote = normalizeIp(req.socket.remoteAddress)) {
     const mode = this.auth?.mode || 'none'
-    const remote = normalizeIp(req.socket.remoteAddress)
     if (mode === 'none') {
       if (this.auth?.allowAnonymous) return { deviceId: 'anonymous' }
       return LOOPBACK.has(remote) || remote.startsWith('127.') ? { deviceId: 'local' } : null

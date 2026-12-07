@@ -46,7 +46,7 @@ FUSION_STATE_TOKEN='...' \
   node scripts/state-service.mjs --host 100.x.y.z --port 12742 --allow 100.64.0.0/10
 
 # 本机 + Cloudflare Tunnel / 反向代理（不开入站端口）
-FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 127.0.0.1 --port 12742
+FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 127.0.0.1 --port 12742 --trust-proxy
 ```
 
 参数：
@@ -62,6 +62,7 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 127.0.0.1 --port 
 | `--insecure` | 非回环 + `auth.mode=none` 时允许匿名访问（仍受 `--allow` 限制）；仅限完全隔离的 VPN 内网 |
 
 非回环地址如果没有 token 或没有 `--allow`，脚本会拒绝启动。
+`FUSION_STATE_TOKEN` 非空时 CLI 会自动切到 bearer（`--insecure` 除外），所以文档里的 `FUSION_STATE_TOKEN=… node …` 示例不会静默无鉴权。
 
 `--port` 是**状态服务**的端口（默认 `12742`），不是 WireGuard/Tailscale 自己的端口；
 VPN 的 `ListenPort`（如 `51820`）在 VPN 配置里，本项目不读取也不修改。
@@ -164,12 +165,15 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 100.x.y.z --allow
 
 ### Cloudflare Tunnel
 
-服务端仍听 `127.0.0.1:12742`；Tunnel 把 `https://fusion.example.com` 映射过来。
+服务端仍听 `127.0.0.1:12742`，并显式加 `--trust-proxy`；Tunnel 把 `https://fusion.example.com` 映射过来。
 客户端填 `https://fusion.example.com`，由 Tunnel/反代负责 TLS。**不要**把 12742 直接暴露公网。
+`--trust-proxy` 必须与 bearer token 一起用；没有 token 时服务会拒绝启动，避免把回环连接误判成本机。
 
 ## 7. 安全边界
 
 - 默认只监听 `127.0.0.1`，默认 `auth.mode=none` 只允许回环。
+- 默认不信任 `X-Forwarded-For` / `X-Real-IP`：带了代理头但未开 `--trust-proxy` 的请求直接 403。
+- POST 只接受 `Content-Type: application/json`，跨站 `Origin`/`Sec-Fetch-Site` 会被拒；这是 CSRF 的最低门槛。
 - 非回环：必须 `auth.mode=bearer` + `allowCidrs`，否则拒绝启动。
 - `--insecure` 是显式例外：它把 `allowAnonymous` 打开，只应在完全隔离的 VPN 内网临时使用；不能把它当默认部署方式。
 - token 只存哈希对比；`tokensFile` 支持 `{ "sha256hex": "deviceId" }` 或 `{ "tokens": [{ "token": "...", "deviceId": "..." }] }`。

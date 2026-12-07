@@ -2,6 +2,6 @@
 # 安装时由宿主把条目插进去；不要手改 profile 里的 package.json。
 - insert:
     - id: fusion-companion
-      name: ./hosts/dsh/index.js
+      name: ./index.js
       config:
         enabled: true

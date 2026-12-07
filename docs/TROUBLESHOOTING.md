@@ -28,6 +28,9 @@ curl -s http://127.0.0.1:12742/v1/health
 |---|---|---|
 | `401 unauthorized` | 没带 token / token 不对 / 服务端没配 token | 两端设同一个 `FUSION_STATE_TOKEN`；`auth.mode=bearer` |
 | `403 network-not-allowed` | 来源不在 `allowCidrs`，或非回环 + `auth.mode=none` | 加 `--allow 10.8.0.0/24`；非回环必须 bearer |
+| `403 proxy-not-trusted` | 请求带了 `X-Forwarded-For`/`X-Real-IP`，但没开 `trustProxy` | Tunnel/反代场景加 `--trust-proxy`，并同时启用 bearer |
+| `403 origin-not-allowed` | 浏览器跨站 Origin / Sec-Fetch-Site | 用服务端客户端；或把可信 Origin 加进 `allowedOrigins` |
+| `415 json-content-type-required` | POST 没带 `application/json` | 客户端补 `Content-Type: application/json` |
 | 启动即退出 | 非回环但没 token/CIDR | 加 `--token-env FUSION_STATE_TOKEN` 和 `--allow` |
 
 VPN 只提供网络隔离，**不代替 token**。

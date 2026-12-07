@@ -41,8 +41,8 @@ export function bodyEvent(opts = {}) {
 export function moodEvent(opts = {}) {
   return {
     kind: 'mood',
-    kindId: opts.kindId ?? 'joy',
-    intensity: Number(opts.intensity) ?? 50,
+    kindId: opts.kindId ?? 'calm',
+    intensity: Number.isFinite(Number(opts.intensity)) ? Number(opts.intensity) : 50,
     why: opts.why ?? '',
     toward: opts.toward ?? '', // 按人记：A 惹的不撒到 B 头上
     source: opts.source ?? 'inbound', // inbound | speak-up | duty | runtime
@@ -55,7 +55,7 @@ export function memoryEntry(opts = {}) {
   return {
     kind: 'memory',
     text: opts.text ?? '',
-    weight: Number(opts.weight) ?? 0.5, // 0..1，只在写入时给
+    weight: Number.isFinite(Number(opts.weight)) ? Number(opts.weight) : 0.5, // 0..1，只在写入时给
     source: opts.source ?? 'inbound',
     tags: opts.tags ?? [],
     truthStatus: opts.truthStatus ?? 'observed', // observed | stated | inferred | inferred-conflict

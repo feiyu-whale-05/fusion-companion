@@ -179,7 +179,9 @@ export class BodyFacade {
           const changed = []
           for (const [k, v] of Object.entries(set)) {
             if (k in s.dims) {
-              s.dims[k] = Math.min(100, Math.max(0, Number(v) || 50))
+              const n = Number(v)
+              if (!Number.isFinite(n)) continue
+              s.dims[k] = Math.min(100, Math.max(0, n))
               changed.push(`${k} ${s.dims[k]}`)
             }
           }

@@ -44,6 +44,11 @@ export class ReachFacade {
   schedule(opts = {}) {
     const s = this.load()
     const maxPerDay = this.cfg()?.maxPerDay ?? 3
+    const today = dayKey()
+    if (s.poolDay !== today) {
+      s.poolDay = today
+      s.poolCount = 0
+    }
     const ro = reachOut(opts)
     if (!ro.promise && s.poolCount >= maxPerDay) return { ok: false, reason: 'pool-exhausted' }
     if (!ro.promise) s.poolCount += 1
@@ -54,24 +59,29 @@ export class ReachFacade {
   }
 
   /** 到点该递出的话（唤醒池节流 + 静默窗判断）。 */
-  due(now = Date.now()) {
+  due(now = Date.now(), sessionId = null) {
     const s = this.load()
     if (inQuietHours(now, this.cfg()?.quietHours ?? [s.quietStart, s.quietEnd])) return []
-    const due = s.queue.filter((q) => q.dueAt <= now)
-    s.queue = s.queue.filter((q) => q.dueAt > now)
+    const matches = (q) => q.dueAt <= now && (sessionId == null || q.sessionId === sessionId)
+    const due = s.queue.filter(matches)
+    s.queue = s.queue.filter((q) => !matches(q))
     this.save()
     return due
   }
 
   /** 一轮空回合后决定是否需要主动开口（上限判断）。 */
   maybeProactive(sessionId) {
-    const due = this.due()
-    const mine = due.filter((d) => d.sessionId === sessionId)
-    for (const d of mine) this.bus?.emit('reach:deliver', d)
-    return mine
+    const due = this.due(Date.now(), sessionId)
+    for (const d of due) this.bus?.emit('reach:deliver', d)
+    return due
   }
 
   snapshot() { return this.load() }
+}
+
+function dayKey(now = Date.now()) {
+  const d = new Date(now)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
 function inQuietHours(now, [start, end]) {

@@ -44,10 +44,62 @@ after(async () => {
   rmSync(tmp, { recursive: true, force: true })
 })
 
-test('health 不需要鉴权，返回当前 rev', async () => {
+test('health 只返回 ok，不泄露 rev/地址', async () => {
   const h = await new StateClient({ baseUrl }).health()
-  assert.equal(h.ok, true)
-  assert.equal(typeof h.rev, 'number')
+  assert.deepEqual(h, { ok: true })
+})
+
+test('POST 只接受 application/json', async () => {
+  const res = await fetch(`${baseUrl}/v1/events`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'text/plain' },
+    body: '{}',
+  })
+  assert.equal(res.status, 415)
+})
+
+test('跨站 Origin / 未信任代理头被拒绝', async () => {
+  const originRes = await fetch(`${baseUrl}/v1/state`, {
+    headers: { Authorization: `Bearer ${TOKEN}`, Origin: 'https://evil.example' },
+  })
+  assert.equal(originRes.status, 403)
+
+  const proxyRes = await fetch(`${baseUrl}/v1/state`, {
+    headers: { Authorization: `Bearer ${TOKEN}`, 'X-Forwarded-For': '10.8.0.2' },
+  })
+  assert.equal(proxyRes.status, 403)
+})
+
+test('trustProxy + bearer 接受代理来源，none 模式拒绝启动', async () => {
+  const proxyService = new StateService({
+    fusion: createContext({ host: 'proxy-test' }),
+    dataDir: join(tmp, 'proxy-service'),
+    host: '127.0.0.1',
+    port: 0,
+    auth: { mode: 'bearer', token: TOKEN },
+    allowCidrs: ['10.8.0.0/24'],
+    trustProxy: true,
+  })
+  await proxyService.start()
+  const proxyBase = `http://127.0.0.1:${proxyService.address().port}`
+  const res = await fetch(`${proxyBase}/v1/state`, {
+    headers: { Authorization: `Bearer ${TOKEN}`, 'X-Forwarded-For': '10.8.0.2' },
+  })
+  assert.equal(res.status, 200)
+  await proxyService.stop()
+
+  const insecureProxy = new StateService({
+    fusion: createContext({ host: 'proxy-insecure' }),
+    dataDir: join(tmp, 'proxy-insecure'),
+    auth: { mode: 'none' },
+    trustProxy: true,
+  })
+  await assert.rejects(() => insecureProxy.start(), /trustProxy requires bearer auth/)
+})
+
+test('deviceId 被清洗，不能用来做路径穿越', () => {
+  const client = new StateClient({ baseUrl, deviceId: '../evil' })
+  assert.equal(client.deviceId, '___evil')
 })
 
 test('缺少/错误 token 返回 401', async () => {

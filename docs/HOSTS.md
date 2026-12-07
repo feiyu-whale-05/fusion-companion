@@ -51,6 +51,9 @@ node standalone.mjs --serve --port 12742
 node standalone.mjs --napcat ws://127.0.0.1:3001 --token <accessToken>
 ```
 
+**默认不回注入**：独立桥收到消息后只写日志，不会把 `injectionText()`（身体/心情/记忆片段）当 QQ 回复发出去；
+需要联调回显时显式加 `--echo` 或设 `FUSION_NAPCAT_ECHO=1`。
+
 **OneBot v11 对接**：
 - 入站：`post_type=message`；私聊 `message_type=private`，群聊 `group`；`@me` 由 `segment.type=at` 且 `qq=self_id` 判定。
 - 出站：`send_private_msg` / `send_group_msg`，消息体 `[{type:text,data:{text}}]`。
@@ -67,7 +70,7 @@ node standalone.mjs --napcat ws://127.0.0.1:3001 --token <accessToken>
 | POST | `/api/fusion/mood/judge` | 心情判定入库 |
 | POST | `/api/fusion/reach` | 主动触达留话 |
 
-> 安全：网关默认只监听 127.0.0.1，无令牌鉴权，勿直接转发公网。
+> 安全：网关默认只监听 127.0.0.1，**无令牌鉴权**；不要把 12742 转发公网。跨进程/跨网段使用时请在前面加带鉴权的反代，或改用 `fusion-state` 的 bearer + CIDR。
 
 ## 4. SnowLuma 端
 

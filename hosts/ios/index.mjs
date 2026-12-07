@@ -34,13 +34,14 @@ export function apply(ctx) {
 
   if (stateCfg.role === 'client' && remoteCfg.serverUrl) {
     const local = createContext({ host: 'ios' })
+    const deviceId = String(remoteCfg.deviceId || 'ios').replace(/[^A-Za-z0-9_-]/g, '_')
     remoteClient = new StateClient({
       baseUrl: remoteCfg.serverUrl,
       token: remoteCfg.token || readToken(stateCfg),
-      deviceId: remoteCfg.deviceId || 'ios',
+      deviceId,
       timeoutMs: remoteCfg.timeoutMs ?? 4000,
       offlineQueue: remoteCfg.offlineQueue !== false,
-      cachePath: moduleFile('state-client', `ios-${remoteCfg.deviceId || 'default'}.json`),
+      cachePath: moduleFile('state-client', `ios-${deviceId}.json`),
     })
     fusion = createRemoteFusion(remoteClient, local.tools.list())
     remoteClient.init().catch((err) => {

@@ -3,7 +3,7 @@
  *
  * 常数与上游各插件自己的 config/*.json 对齐；这里只做合并与取值，不改业务公式。
  */
-import { readFileSync, existsSync, statSync, writeFileSync, mkdirSync } from 'node:fs'
+import { readFileSync, existsSync, statSync, writeFileSync, mkdirSync, renameSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { REPO_ROOT, moduleFile } from './paths.js'
 
@@ -42,6 +42,7 @@ function deepMerge(base, over) {
   if (!over || typeof over !== 'object' || Array.isArray(over)) return over ?? base
   const out = structuredClone(base)
   for (const k of Object.keys(over)) {
+    if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue
     if (out[k] && typeof out[k] === 'object' && !Array.isArray(out[k]) && over[k] && typeof over[k] === 'object' && !Array.isArray(over[k])) {
       out[k] = deepMerge(out[k], over[k])
     } else {
@@ -53,9 +54,11 @@ function deepMerge(base, over) {
 
 /** 写入用户覆盖配置（宿主设置页调用）。 */
 export function saveOverride(patch) {
-  const cur = config()
-  const next = deepMerge(cur, patch)
+  const existing = existsSync(OVERRIDE_PATH) ? readJson(OVERRIDE_PATH) : {}
+  const next = deepMerge(existing, patch)
   mkdirSync(dirname(OVERRIDE_PATH), { recursive: true })
-  writeFileSync(OVERRIDE_PATH, JSON.stringify(next, null, 2), 'utf8')
+  const tmp = OVERRIDE_PATH + '.tmp'
+  writeFileSync(tmp, JSON.stringify(next, null, 2), 'utf8')
+  renameSync(tmp, OVERRIDE_PATH)
   cache = null
 }

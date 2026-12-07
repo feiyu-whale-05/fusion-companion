@@ -176,6 +176,8 @@
       "deviceId": "",
       "timeoutMs": 5000,
       "offlineQueue": true
-    }
+    },
+    "trustProxy": false,
+    "allowedOrigins": []
   }
 }

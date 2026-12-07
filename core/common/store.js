@@ -9,7 +9,7 @@
  */
 import {
   readFileSync, writeFileSync, mkdirSync, existsSync,
-  renameSync, copyFileSync, readdirSync,
+  renameSync, copyFileSync, readdirSync, chmodSync,
 } from 'node:fs'
 import { join, dirname } from 'node:path'
 
@@ -44,7 +44,8 @@ export function loadJson(path, defaults, schemaVersion = 1) {
 
 /** 写盘：先写临时文件再替换，旁边留 .bak / .bak2 两份旧档。 */
 export function saveJson(path, data) {
-  mkdirSync(dirname(path), { recursive: true })
+  if (data && data.__readonly) return false
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
   if (existsSync(path)) {
     const bak2 = path + '.bak2'
     const bak1 = path + '.bak'
@@ -52,14 +53,17 @@ export function saveJson(path, data) {
     copyFileSync(path, bak1)
   }
   const tmp = path + '.tmp'
-  writeFileSync(tmp, JSON.stringify(data, null, 2), 'utf8')
+  writeFileSync(tmp, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 })
   renameSync(tmp, path)
+  try { chmodSync(path, 0o600) } catch { /* 某些移动端文件系统不支持 chmod */ }
+  return true
 }
 
 /** 深合并：defaults 提供骨架，raw 覆盖；未知字段保留。 */
 function mergeDefaults(base, raw, repairs) {
   for (const key of Object.keys(base)) {
     if (!(key in raw)) continue
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue
     const b = base[key]
     const r = raw[key]
     if (b && typeof b === 'object' && !Array.isArray(b) && r && typeof r === 'object' && !Array.isArray(r)) {
@@ -71,6 +75,7 @@ function mergeDefaults(base, raw, repairs) {
     }
   }
   for (const key of Object.keys(raw)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue
     if (!(key in base)) base[key] = raw[key]
   }
   return base

@@ -19,12 +19,18 @@ const args = parseArgs(process.argv.slice(2))
 const fusion = createContext({ host: args.napcat ? 'napcat' : 'service' })
 
 // ---------- HTTP 内核服务 ----------
-const HTTP_PORT = Number(args.port || process.env.FUSION_PORT || 12742)
+const HTTP_PORT = args.port !== undefined ? Number(args.port) : Number(process.env.FUSION_PORT ?? 12742)
+const ECHO_INJECTION = Boolean(args.echo) || process.env.FUSION_NAPCAT_ECHO === '1'
 
 async function startHttp() {
   const { createServer } = await import('node:http')
   const server = createServer((req, res) => {
-    const url = new URL(req.url, `http://${req.headers.host}`)
+    let url
+    try {
+      url = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`)
+    } catch {
+      return sendJson(res, 400, { ok: false, error: 'bad-host' })
+    }
     if (req.method === 'GET' && url.pathname === '/api/fusion/state') {
       return sendJson(res, 200, fusion.snapshot())
     }
@@ -110,8 +116,12 @@ function connectOneBot(wsUrl, token) {
     })
     if (!accepted.accepted) return
 
-    // 内核产出（这里接模型回复链路；独立桥默认回注入摘要，便于联调）
+    // 内核产出：默认只写日志，不把注入（身体/心情/记忆片段）当回复发出去。
     const injection = fusion.injectionText()
+    if (!ECHO_INJECTION) {
+      console.log(`[fusion] inbound accepted (${injection.length} chars) ${injection.slice(0, 80)}`)
+      return
+    }
     if (isGroup) {
       action('send_group_msg', { group_id: msg.group_id, message: [{ type: 'text', data: { text: injection } }] })
     } else {
@@ -137,6 +147,7 @@ function parseArgs(argv) {
     else if (a === '--napcat') out.napcat = argv[++i]
     else if (a === '--token') out.token = argv[++i]
     else if (a === '--port') out.port = Number(argv[++i])
+    else if (a === '--echo') out.echo = true
   }
   return out
 }

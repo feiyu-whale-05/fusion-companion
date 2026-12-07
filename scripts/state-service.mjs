@@ -24,6 +24,7 @@ if (args.help) {
   --tls-cert <path>    TLS 证书；与 --tls-key 一起启用 https
   --tls-key <path>     TLS 私钥
   --insecure           允许非回环地址且 auth.mode=none（仅限完全隔离的 VPN 内网）
+  --trust-proxy        信任 X-Forwarded-For / X-Real-IP；必须同时启用 bearer
   -h, --help           显示帮助`)
   process.exit(0)
 }
@@ -62,6 +63,9 @@ if (args.tlsCert && args.tlsKey) {
 if (args.insecure) {
   auth.allowAnonymous = true
   console.warn('[fusion-state] 警告：--insecure 允许无 token 访问；仅限完全隔离的 VPN 内网')
+} else {
+  const tokenConfigured = auth.token || process.env[auth.tokenEnv || 'FUSION_STATE_TOKEN']
+  if (tokenConfigured && (auth.mode ?? 'none') === 'none') auth.mode = 'bearer'
 }
 
 const loopback = isLoopbackHost(host)
@@ -83,6 +87,8 @@ const service = new StateService({
   auth,
   allowCidrs,
   tls,
+  trustProxy: Boolean(args.trustProxy || cfg.trustProxy),
+  allowedOrigins: cfg.allowedOrigins ?? [],
 })
 
 await service.start()
@@ -118,6 +124,7 @@ function parseArgs(argv) {
     else if (a === '--tls-cert') out.tlsCert = argv[++i]
     else if (a === '--tls-key') out.tlsKey = argv[++i]
     else if (a === '--insecure') out.insecure = true
+    else if (a === '--trust-proxy') out.trustProxy = true
     else {
       console.error(`未知参数: ${a}`)
       process.exit(2)

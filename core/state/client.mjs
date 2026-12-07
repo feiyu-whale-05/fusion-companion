@@ -35,7 +35,7 @@ export class StateClient {
     this.baseUrl = String(baseUrl || '').trim().replace(/\/$/, '')
     if (this.baseUrl && !/^https?:\/\//i.test(this.baseUrl)) this.baseUrl = `http://${this.baseUrl}`
     this.token = token || ''
-    this.deviceId = deviceId || 'device'
+    this.deviceId = String(deviceId || 'device').replace(/[^A-Za-z0-9_-]/g, '_') || 'device'
     this.timeoutMs = Number(timeoutMs) || 5000
     this.offlineQueue = offlineQueue !== false
     this.cachePath = cachePath

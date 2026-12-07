@@ -6,7 +6,7 @@
 $FUSION_HOME/                     # 环境变量优先；否则 $DSH_HOME/fusion；再退 ~/.fusion
 ├── body/        state.json       # 身体门面聚合状态（欲望/距离/八维/格子/体感）
 ├── memory/      ledger.json       # 账本条目 + 思量链 + 已提炼的智
-├── mood/        state.json        # 心情值/七维/时间线/念头/约定
+├── mood/        state.json        # 心情值/八维/时间线/念头/约定
 ├── persona/     state.json        # 角色名/称呼/代词/人设文本/模式/音色/人设卡
 ├── appearance/  state.json        # 桌宠/桌面娘开关与状态、待办、睡觉
 ├── reach/       state.json        # 待递出的话/唤醒池计数/静默窗锚

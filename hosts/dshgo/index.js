@@ -20,21 +20,17 @@ export function apply(ctx) {
       const panelOff = ctx.dshGo.panel('fusion-panel', {
         view: (_scope, caps) => panelView(caps),
         data: (_scope, emit) => {
-          const push = () => emit(panelData(fusion.snapshot()))
-          push()
-          const timer = setInterval(push, 5000)
-          return () => clearInterval(timer)
+          emit(panelData(fusion.snapshot()))
+          return () => {}
         },
       })
-      ctx.effect(() => () => panelOff?.())
+      if (typeof ctx.effect === 'function') ctx.effect(() => () => panelOff?.())
 
       const stripOff = ctx.dshGo.strip('fusion-status', (_scope, emit, caps) => {
-        const push = () => emit(stripData(fusion.snapshot(), caps?.locale))
-        push()
-        const timer = setInterval(push, 5000)
-        return () => clearInterval(timer)
+        emit(stripData(fusion.snapshot(), caps?.locale))
+        return () => {}
       })
-      ctx.effect(() => () => stripOff?.())
+      if (typeof ctx.effect === 'function') ctx.effect(() => () => stripOff?.())
     })
   }
 

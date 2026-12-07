@@ -21,5 +21,5 @@ dsh plugin --profile web add /绝对路径/fusion-companion/hosts/dshgo
 
 ## 原生面板
 
-`package.json` 的 `dshGo` 只声明一个状态条和一个面板；视图在 `view.js`，数据由
-`ctx.dshGo.panel` / `strip` 每 5 秒推一次。没有写任何 App 端代码。
+`package.json` 的 `dshGo` 声明一个状态条和一个面板；`panel.json` 是静态兜底视图，运行时由 `view.js` 覆盖，数据由
+`ctx.dshGo.panel` / `strip` 打开时推一次。没有写任何 App 端代码。

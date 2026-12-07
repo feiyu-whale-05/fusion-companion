@@ -13,6 +13,7 @@
   "files": [
     "index.js",
     "view.js",
+    "panel.json",
     "cordis.patch.yml",
     "README.md"
   ],
@@ -52,7 +53,11 @@
             "en": "Fusion Companion"
           },
           "icon": "heart",
-          "placement": ["session.tab", "features"]
+          "placement": [
+            "session.tab",
+            "features"
+          ],
+          "view": "./panel.json"
         }
       ]
     }

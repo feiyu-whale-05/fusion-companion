@@ -46,7 +46,7 @@ test('状态条 <= 24 字，且中英切换', () => {
   assert.match(stripData(snapshot, 'en-US').text, /mood 73/)
 })
 
-test('假 DSH context 上注册 panel 与 strip，并清理定时器', () => {
+test('假 DSH context 上注册 panel 与 strip，并清理注册', () => {
   const effects = []
   const registered = { panel: null, strip: null }
   const ctx = {

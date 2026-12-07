@@ -132,7 +132,7 @@ npm run build   # tsc 输出 dist/
 - 复用 `hosts/dsh` 的 Host 逻辑：`index.js` 先调用 `applyDsh(ctx)`，工具、注入、路由、事件与桌面端一致。
 - `package.json` 增加 `dshGo` 清单：一个 `composer.strip`、一个 `panels` 条目。
 - `ctx.inject(['dshGo'], ...)` 注册 `panel()` / `strip()`；没有桥接的普通 DSH 上回调不执行，插件自动退回普通 DSH 形态。
-- 原生视图在 `view.js`，只读快照，每 5 秒推一次；不执行 App 端代码。
+- 原生视图在 `view.js`，只读快照，打开时推一次；不执行 App 端代码。
 
 **安装**：
 1. 安装器选 `6) Android DSH Go`，或把**完整包根**放到 Android 本机环境。

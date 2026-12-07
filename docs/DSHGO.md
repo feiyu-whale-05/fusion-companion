@@ -35,7 +35,7 @@ dsh plugin --profile web add /绝对路径/fusion-companion/hosts/dshgo
 | 对话详情页「插件」/「全部功能」 | 心情、记忆、工具、距离、欲望快照 | `dshGo.contributes.panels` + `ctx.dshGo.panel` |
 | 普通工具 | 14 个统一工具，与桌面端同名同参 | `hosts/dsh` 的 `apply` |
 
-原生视图只读，不申请剪贴板、消息正文或无障碍权限；数据每 5 秒推一次，App 断连时停止。
+原生视图只读，不申请剪贴板、消息正文或无障碍权限；数据在打开面板/订阅状态条时推一次；不做后台定时器。
 
 ## 降级
 

@@ -53,22 +53,26 @@ export function apply(ctx) {
   fusionContexts.set(ctx, fusion)
 
   // 1. 统一工具表 → DSH 工具注册
-  const cleanups = fusion.tools.list().map((def) => {
-    return ctx.tools.register({
-      name: def.name,
-      description: def.description,
-      parameters: def.parameters,
-      output: { schema: { type: 'string' }, render: (_a, v) => String(v ?? '') },
-      async execute(args) {
-        const result = await fusion.tools.dispatch(def.name, args)
-        if (result == null) return ''
-        return typeof result === 'string' ? result : JSON.stringify(result, null, 2)
-      },
-    })
-  })
+  // 兼容 dsh-go plugin-kit 的最小测试宿主：它只提供 dshGo 服务，没有 tools。
+  const cleanups = []
+  if (ctx.tools?.register) {
+    for (const def of fusion.tools.list()) {
+      cleanups.push(ctx.tools.register({
+        name: def.name,
+        description: def.description,
+        parameters: def.parameters,
+        output: { schema: { type: 'string' }, render: (_a, v) => String(v ?? '') },
+        async execute(args) {
+          const result = await fusion.tools.dispatch(def.name, args)
+          if (result == null) return ''
+          return typeof result === 'string' ? result : JSON.stringify(result, null, 2)
+        },
+      }))
+    }
+  }
 
   // 2. 系统提示注入：按分段 order 挂 context，保前缀缓存（不改 system prompt 本身）
-  ctx.on('agent/created', ({ agent }) => {
+  ctx.on?.('agent/created', ({ agent }) => {
     if (!agent?.ctx?.systemPrompt) return
     for (const section of fusion.composeInjection()) {
       agent.ctx.systemPrompt.context({
@@ -81,10 +85,10 @@ export function apply(ctx) {
   })
 
   // 3. Web 路由：面板快照 / 配置读写
-  const routeOff = registerRoutes(ctx, fusion, API_PREFIX)
+  const routeOff = ctx.webServer?.register ? registerRoutes(ctx, fusion, API_PREFIX) : () => {}
 
   // 4. 入站钩子：把 DSH 会话事件翻译成内核事件
-  ctx.on('agent/inbox/inserted', ({ message }) => {
+  ctx.on?.('agent/inbox/inserted', ({ message }) => {
     const text = messageText(message)
     if (!text) return
     Promise.resolve(fusion.channel.accept({ text, sessionId: 'dsh', atMe: true })).catch((err) => {
@@ -93,7 +97,7 @@ export function apply(ctx) {
   })
 
   // 5. 主动触达：本地模式自己跑；client 模式交给状态服务，避免多端重复开口
-  if (stateCfg.role !== 'client' && fusion._on('reach')) {
+  if (stateCfg.role !== 'client' && fusion._on('reach') && ctx.webServer?.register) {
     const timer = setInterval(() => {
       fusion.reach.maybeProactive('dsh')
     }, 60 * 1000)

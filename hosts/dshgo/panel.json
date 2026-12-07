@@ -1,0 +1,15 @@
+{
+  "type": "stack",
+  "children": [
+    {
+      "type": "text",
+      "text": "共栖 · Fusion Companion",
+      "tone": "muted"
+    },
+    {
+      "type": "text",
+      "text": "打开面板时读取身体、记忆、心情快照；没有 dsh-go 桥接时退回普通 DSH 工具。",
+      "tone": "muted"
+    }
+  ]
+}

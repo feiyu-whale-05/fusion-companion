@@ -1,5 +1,5 @@
 name: fusion_companion
-display_name: 融合陪伴套件
+display_name: 共栖 · Fusion Companion
 short_desc: 身体 / 记忆 / 心情 / 角色统一内核的 AstrBot 端适配
 desc: |
   融合套件的 AstrBot 版本：与 DSH 主端共用同一套领域模型（身体状态、记忆账本、心情判断、角色人设、主动触达）。

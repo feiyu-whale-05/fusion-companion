@@ -108,6 +108,17 @@ DSH、AstrBot、QQ 生态里的陪伴插件，大多各自维护一套身体、�
 | **SnowLuma** | TypeScript + MCP 工具镜像 | ⚠️ 骨架；SDK 版本待对齐 |
 | **iOS（Fish Pocket）** | 纯 JS 插件；沙盒、无 fork/exec、后台受限 | ✅ 安装/入口 import 已实测；待真机 |
 
+## Bilibili 直播通道
+
+`hosts/bilibili/` 连直播间弹幕：`DANMU_MSG` → 统一入站消息 → 记忆/心情/注入。默认**只读**，不自动评论、不批量 @、不私信；`--echo` 只是联调开关，带 5 秒 + 每分钟 3 条双重限流。
+
+为什么这么克制：2026 年 10 月 B 站评论区被 DSH 插件驱动的「大肥鱼」账号刷屏，网友叫 **「鱼灾」**。起因是 `dsh-bili-scroll` 一类自动评论/读字幕插件；后来社区又做了识别与隐藏工具。共栖不把「会刷屏」当拟人化，只做直播间弹幕，并且默认不替用户发内容。来龙去脉与配置见 [docs/BILIBILI.md](docs/BILIBILI.md)。
+
+```bash
+export BILI_COOKIE='SESSDATA=...; bili_jct=...; buvid3=...'
+node hosts/bilibili/standalone.mjs --room 12345
+```
+
 ## 跨端同一份状态
 
 默认每个宿主各写本地 JSON。要让桌面、手机、QQ 共用同一个她，启动 `fusion-state`：
@@ -137,6 +148,8 @@ FUSION_STATE_TOKEN='一长串随机字符' \
 git clone https://github.com/feiyu-whale-05/fusion-companion.git
 cd fusion-companion
 bash scripts/install.sh
+# 没有 bash 时，用 Python 标准库安装器：
+# python3 scripts/install.py
 ```
 
 安装器会校验哈希、跑冒烟，然后让你选宿主：
@@ -146,6 +159,7 @@ bash scripts/install.sh
 - **NapCat**：选 `3`。运行 `<target>/hosts/napcat/standalone.mjs --napcat ...`。
 - **AstrBot**：选 `2`。把目录放进 `AstrBot/data/plugins/`，重载插件。
 - **Android DSH Go**：选 `6`。在 DSH Go 终端执行 `dsh plugin --profile web add <target>/hosts/dshgo`，再在 App 插件页启用。
+- **Bilibili**：选 `7`。改 `modules.channel.bilibili.enabled=true` 和 `roomId`，再按上面的 `BILI_COOKIE=... node ...` 运行。
 
 手动验证：
 
@@ -156,6 +170,7 @@ node --test test/core-fixes.test.mjs
 node --test test/event-store.test.mjs
 node --test test/hosts-client.test.mjs
 node --test test/dshgo.test.mjs
+node --test test/bilibili.test.mjs
 python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 ```
 
@@ -167,7 +182,7 @@ python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 - ✅ 状态服务：rev、幂等、409、gap、离线队列、Bearer/CIDR、trustProxy、配置脱敏。
 - ✅ 人设正文注入、reach 日重置/会话过滤、body_dim 零值、mood 默认维度等审计修复。
 - ⚠️ 12 个上游的源码/接缝已在仓库，但 vendor 引擎还没全部接到门面；当前门面用最小状态兜底。
-- ⚠️ DSH Go 真机、DSH 面板 slot、AstrBot 真机、iOS 真机、Windows 安装器尚未逐项验证。
+- ⚠️ B 站真实直播间/Cookie、DSH Go 真机、DSH 面板 slot、AstrBot 真机、iOS 真机、Windows 安装器尚未逐项验证。
 - ⚠️ 许可证是混合的（MIT + AGPL/GPL/自有许可），分发前读 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 目录
@@ -188,6 +203,8 @@ upstream/            12 仓溯源与许可证
 |---|---|
 | 装到某个宿主 | [docs/HOSTS.md](docs/HOSTS.md) |
 | 在 Android DSH Go 里用 | [docs/DSHGO.md](docs/DSHGO.md) |
+| 接 B 站直播弹幕 | [docs/BILIBILI.md](docs/BILIBILI.md) |
+| 改/换默认人设 | [docs/PERSONA.md](docs/PERSONA.md) |
 | 多端共享状态 | [docs/STATE-SERVICE.md](docs/STATE-SERVICE.md) |
 | 改代码 / 看契约 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | 查配置字段 | [docs/CONFIG.md](docs/CONFIG.md) |

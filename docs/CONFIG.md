@@ -31,7 +31,7 @@ $FUSION_HOME/config/config.json     用户覆盖（DSH：$DSH_HOME/fusion/config
 | `appearance` | `pet` / `her` | 桌宠/桌面娘开关；多开、夜间免打扰 |
 | `voice` | `ttsProvider` / `sttProvider` | 语音抽象；缺服务时降级为文本 |
 | `reach` | `maxPerDay` / `quietHours` / `sharedWakePool` | 主动触达上限、静默窗、唤醒池 |
-| `channel` | `adapter` / `onebot` | OneBot 地址、白名单、群 @ 策略、补回 |
+| `channel` | `adapter` / `onebot` / `bilibili` | OneBot 地址、白名单、群 @ 策略、补回；B 站直播间号/Cookie 环境变量/关键词/限流 |
 
 ## inject
 

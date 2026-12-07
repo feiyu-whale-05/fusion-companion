@@ -6,8 +6,10 @@
  *  - dsh-her          多角色人设、声音、形象；粘贴人设卡开始
  *  - fish_heart       角色与鱼主性别分别配置，提示词 / 命令 / 面板代词联动
  */
+import { readFileSync, existsSync } from 'node:fs'
+import { join } from 'node:path'
 import { moduleConfig } from '../common/config.js'
-import { moduleFile } from '../common/paths.js'
+import { moduleFile, REPO_ROOT } from '../common/paths.js'
 import { loadJson, saveJson } from '../common/store.js'
 
 const SCHEMA = 1
@@ -42,11 +44,20 @@ export class PersonaFacade {
   /** 当前生效人设提示词段（注入用）。 */
   injectLines() {
     const s = this.load()
-    const text = String(s.personaText || '').trim()
+    const text = String(s.personaText || '').trim() || this.presetText()
     if (!text) return []
     const head = `【角色】${s.name || '她'}｜称呼 ${s.nick || '你'}｜模式 ${s.mode}`
     const body = text.length > 500 ? `${text.slice(0, 500)}…` : text
     return [head, body]
+  }
+
+  /** 内置人设预设；personaText 非空时以用户文本为准。 */
+  presetText() {
+    const preset = String(this.cfg()?.preset || '').trim()
+    if (!preset || !/^[A-Za-z0-9_-]+$/.test(preset)) return ''
+    const file = join(REPO_ROOT, 'core', 'persona', 'presets', `${preset}.md`)
+    if (!existsSync(file)) return ''
+    try { return readFileSync(file, 'utf8').trim() } catch { return '' }
   }
 
   setPatch(patch = {}) {

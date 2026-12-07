@@ -1,4 +1,4 @@
-# 六端宿主契约与安装
+# 宿主与通道契约与安装
 
 ## 1. DSH 主端（中心）
 
@@ -147,6 +147,20 @@ npm run build   # tsc 输出 dist/
 **降级**：没有 `dshGo` 服务（桌面 DSH、旧版 DSH Go）时，原生状态条/面板不显示，工具与注入照常。原生面板只读，不申请剪贴板、消息或无障碍权限。
 
 **不要**在同一个 profile 里同时装 `hosts/dsh` 与 `hosts/dshgo`，两者都会注册同一套工具。
+
+## 7. Bilibili 直播通道
+
+目录：`hosts/bilibili/`
+
+**形态**：独立 Node 进程，连 B 站直播间 WebSocket；不是宿主，是 `ChannelFacade` 的一个入站来源。
+
+**协议**：`room_init` → `getDanmuInfo` token/host_list → `wss://.../sub`；认证 `op=7`，心跳 `op=2`，消息 `op=5`，支持 zlib/brotli 嵌套包；只解析 `DANMU_MSG`。
+
+**默认**：只读；仅在弹幕含 `@` 或关键词（默认「大肥鱼 / 鲸鱼娘 / 共栖」）时交给内核；`--echo` 才发弹幕，且 5 秒/每分钟 3 条双闸。
+
+**安装**：安装器选 `7`；改 `modules.channel.bilibili.enabled=true`、`roomId`；Cookie 放 `BILI_COOKIE`，再运行 `node hosts/bilibili/standalone.mjs --room <id>`。详见 [BILIBILI.md](BILIBILI.md)。
+
+**边界**：不做视频评论区自动评论、批量 @、私信；不绕过 B 站风控；公开大房间不要开 `--echo`。
 
 ## 跨端一致性约定
 

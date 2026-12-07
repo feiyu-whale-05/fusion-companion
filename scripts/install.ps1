@@ -14,8 +14,8 @@ $IssueTemplate  = Join-Path $ScriptDir 'issue-template.md'
 
 $Env:FUSION_REPO_URL = if ($Env:FUSION_REPO_URL) { $Env:FUSION_REPO_URL } else { '' }
 
-$PlatformLabels = @('DSH 主端', 'AstrBot 端', 'NapCat 端', 'SnowLuma 端', 'iOS（Fish Pocket）端', 'Android DSH Go')
-$PlatformKeys   = @('dsh', 'astrbot', 'napcat', 'snowluma', 'ios', 'dshgo')
+$PlatformLabels = @('DSH 主端', 'AstrBot 端', 'NapCat 端', 'SnowLuma 端', 'iOS（Fish Pocket）端', 'Android DSH Go', 'Bilibili 直播通道')
+$PlatformKeys   = @('dsh', 'astrbot', 'napcat', 'snowluma', 'ios', 'dshgo', 'bilibili')
 
 function Write-Log($m)  { Write-Host "`n[Fusion] $m" -ForegroundColor Cyan }
 function Write-Warn2($m){ Write-Host "`n[注意] $m" -ForegroundColor Yellow }
@@ -163,7 +163,7 @@ function Choose-Platform {
   $choice = Read-Host '请选择编号'
   switch ($choice) {
     '0' { Stop-Install 0 }
-    { $_ -in '1','2','3','4','5','6' } { Install-Platform $PlatformKeys[[int]$choice - 1] }
+    { $_ -in '1','2','3','4','5','6','7' } { Install-Platform $PlatformKeys[[int]$choice - 1] }
     default { Write-Err '无效选择。'; Choose-Platform }
   }
 }
@@ -207,6 +207,15 @@ function Install-Platform($key) {
       if ($LASTEXITCODE -ne 0) { Write-Warn2 'DSH Go 入口 import 冒烟失败，请检查 target 是否包含 core/、config/、hosts/dsh。' }
       Write-Warn2 "在 DSH Go 的终端执行：dsh plugin --profile web add $target/hosts/dshgo；然后在 App 插件页启用。"
     }
+    'bilibili' {
+      $target = if ($Env:BILI_HOME) { $Env:BILI_HOME } else { Join-Path $HOME 'fusion-bilibili' }
+      $userInput = Read-Host "Bilibili 通道包目录（回车用 $target）"
+      if ($userInput) { $target = $userInput }
+      Copy-PackageRoot $target
+      node (Join-Path $RootDir 'scripts/check-install.mjs') (Join-Path $target 'hosts/bilibili/index.mjs')
+      if ($LASTEXITCODE -ne 0) { Write-Warn2 'Bilibili 入口 import 冒烟失败，请检查 target 是否包含 core/。' }
+      Write-Warn2 "先改 modules.channel.bilibili.enabled=true、roomId；再运行：BILI_COOKIE='...' node $target/hosts/bilibili/standalone.mjs --room <id>"
+    }
     'astrbot' {
       $target = if ($Env:ASTRBOT_DATA) { Join-Path $Env:ASTRBOT_DATA 'plugins/fusion-companion' } else { Join-Path $HOME 'AstrBot/data/plugins/fusion-companion' }
       $userInput = Read-Host "AstrBot data/plugins 目录（回车用 $target）"
@@ -245,6 +254,12 @@ function Install-Platform($key) {
 }
 
 # ---- 主流程 ----------------------------------------------------------------
-Test-Hashes
-Run-Smoke
-Choose-Platform
+try {
+  Test-Hashes
+  Run-Smoke
+  Choose-Platform
+} catch {
+  Write-Err "安装中断：$($_.Exception.Message)"
+  Write-Warn2 '已有文件未删除；检查权限、磁盘空间与 Node.js 后重试。'
+  exit 1
+}

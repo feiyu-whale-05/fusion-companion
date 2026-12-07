@@ -55,6 +55,12 @@ The core is dependency-free Node ESM and does not import DSH symbols.
 | SnowLuma | TypeScript + MCP tool mirror | ⚠️ skeleton; SDK alignment pending |
 | iOS (Fish Pocket) | pure JS plugin | ✅ install/import tested; device test pending |
 
+## Bilibili live channel
+
+`hosts/bilibili/` turns live-room `DANMU_MSG` into unified inbound messages. It is **read-only by default**: no auto-comments, no bulk @, no DMs. `--echo` is a debug flag with a 5-second + 3-per-minute limiter.
+
+This restraint is deliberate: in October 2026, Bilibili comment sections were flooded by DSH-driven "big fat fish" accounts — the community called it **"鱼灾" (fish disaster)**. See [docs/BILIBILI.md](docs/BILIBILI.md) (Chinese) for the timeline, sources and setup.
+
 ## Shared state
 
 ```bash
@@ -76,6 +82,7 @@ bash scripts/install.sh
 
 Choose `1` for DSH, then point **Plugins → Add plugin** at `<target>/hosts/dsh` and restart DSH.
 Choose `6` for Android DSH Go, then run `dsh plugin --profile web add <target>/hosts/dshgo` in its terminal.
+Choose `7` for Bilibili, enable `modules.channel.bilibili`, set `roomId`, and run the standalone bridge with `BILI_COOKIE`.
 Choose `5` for iOS and merge `hosts/ios/ios.patch.yml` into `engine/ios.patch.yml`.
 
 ```bash
@@ -89,7 +96,7 @@ node --test test/hosts-client.test.mjs
 ## Status
 
 Installable and runnable as an experimental kernel, not production-ready. Vendor engines are preserved
-but not fully wired; DSH Go/DSH panel slots, AstrBot/iOS real devices and Windows installer are unverified.
+but not fully wired; the real Bilibili room/cookie, DSH Go/DSH panel slots, AstrBot/iOS real devices and Windows installer are unverified.
 Licenses are mixed (MIT + AGPL/GPL/custom); read [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Docs

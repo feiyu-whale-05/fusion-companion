@@ -38,6 +38,9 @@
 - `body_dim` 保留 0；mood 默认走 `calm`，未知维度明确返回 `unknown-dim`。
 - NapCat：`--port 0` 生效；默认不回注入（需 `--echo`）；畸形 Host 返回 400；HTTP 面支持 `--http-token`，并校验 JSON/Origin。
 - 安装器：DSH/NapCat/iOS 改为复制完整包根 + 入口 import 冒烟；修复 BASH_SOURCE 守卫与 bash 数组依赖。
+- 新增 Bilibili 直播弹幕通道：WebSocket 认证/心跳/zlib+brotli/DANMU，默认只读，`--echo` 限流。
+- 新增默认蓝色大肥鱼人设 preset（压缩版，可覆盖）。
+- 新增 Python 安装器 `scripts/install.py`，并加强 sh/ps1/bat/scpt 的失败兜底。
 - 新增 Android DSH Go 端：`hosts/dshgo` 复用 DSH Host，提供原生状态条/面板；安装器加第 6 项。
 - AstrBot：按 4.24.2+ API 改用 `event_message_type(ALL)`、`is_private_chat`、`is_wake_up`、`on_llm_request` 注入。
 - DSH：补 `exports`/`dsh.client`、locale、icon、README，client.js 改为 `{inject, apply}` 形态。

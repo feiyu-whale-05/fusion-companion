@@ -5,7 +5,7 @@
 ## 现在（P0）
 
 - [x] 统一内核：八域门面、14 个工具、注入分段、事件总线。
-- [x] 宿主骨架：DSH / DSH Go (Android) / AstrBot / NapCat / SnowLuma / iOS。
+- [x] 宿主骨架：DSH / DSH Go (Android) / AstrBot / NapCat / SnowLuma / iOS；Bilibili 直播通道。
 - [x] `fusion-state` 状态服务：rev、eventId 幂等、baseRev 409、bearer/CIDR、可选 TLS。
 - [x] DSH / iOS `client` 模式；AstrBot / SnowLuma 带 token 的 `/v1/events` 桥接。
 - [x] 冒烟 + 状态服务 + 宿主 client 测试。

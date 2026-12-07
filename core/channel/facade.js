@@ -26,7 +26,7 @@ export class ChannelFacade {
   accept(raw) {
     const c = this.cfg()?.onebot ?? {}
     const msg = inboundMessage({
-      channel: 'qq',
+      channel: raw.channel ?? 'qq',
       sessionId: raw.sessionId ?? raw.senderId ?? raw.userId ?? raw.groupId ?? 'default',
       senderId: raw.senderId ?? raw.userId ?? '',
       senderName: raw.senderName ?? '',

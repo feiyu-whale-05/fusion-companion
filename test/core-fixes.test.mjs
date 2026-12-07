@@ -25,6 +25,12 @@ after(() => {
   rmSync(tmp, { recursive: true, force: true })
 })
 
+test('内置蓝色大肥鱼预设可加载且已压缩', () => {
+  const text = fusion.persona.presetText()
+  assert.match(text, /蓝色大肥鱼/)
+  assert.ok(text.length <= 700)
+})
+
 test('人设正文会进入注入行', () => {
   fusion.persona.setPatch({ name: '阿鱼', nick: '你', personaText: '这是角色卡正文，不能被吞掉。' })
   const text = fusion.persona.injectLines().join('\n')
@@ -50,6 +56,7 @@ test('reach 的日上限跨日重置', () => {
 
 test('reach 按会话消费到期项，不丢其它会话', () => {
   const r = fusion.reach
+  saveOverride({ modules: { reach: { quietHours: [] } } })
   r.schedule({ sessionId: 'a', text: 'a', dueAt: Date.now() - 10, promise: true })
   r.schedule({ sessionId: 'b', text: 'b', dueAt: Date.now() - 10, promise: true })
 
@@ -97,7 +104,7 @@ test('DSH 配置路由返回时脱敏 token', () => {
 test('saveOverride 只存覆盖差异，不冻结默认值', () => {
   saveOverride({ stateService: { trustProxy: true } })
   const raw = JSON.parse(readFileSync(join(tmp, 'config', 'config.json'), 'utf8'))
-  assert.deepEqual(Object.keys(raw), ['stateService'])
+  assert.ok(Object.keys(raw).every((k) => ['modules', 'stateService'].includes(k)))
   assert.equal(raw.stateService.trustProxy, true)
   assert.equal(config().stateService.role, 'local')
 })

@@ -15,6 +15,7 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 10.8.0.1 --allow 
 | 脚本 | 平台 | 说明 |
 | --- | --- | --- |
 | `install.sh` | Linux / macOS | 参考实现，完整流程；`install.app`、`install.scpt` 最终都调到它 |
+| `install.py` | 跨平台 | 仅标准库；哈希/冒烟/完整包根/import 冒烟，可 `--platform --target --yes` 非交互 |
 | `install.ps1` | Windows PowerShell 5.1+ / pwsh | 完整流程，逻辑与 `install.sh` 对齐 |
 | `install.bat` | Windows cmd | 入口包装，自动找 `pwsh` / `powershell` 并以 Bypass 执行策略调用 `install.ps1` |
 | `install.scpt` | macOS | AppleScript，双击在「终端」里打开并运行 `install.sh` |
@@ -35,11 +36,11 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 10.8.0.1 --allow 
      - **提 Issue**：按 `issue-template.md` 填好后写到 `issue-report.md` 并打印；
      - **重新下载 / 重新克隆仓库**；
      - **停止安装**。
-3. **平台选择**：冒烟通过后列出 DSH / AstrBot / NapCat / SnowLuma / iOS（Fish Pocket）/ Android DSH Go：
-   - DSH / DSH Go / NapCat / iOS：复制**完整包根**（`core/ config/ hosts/ scripts/ upstream/` + 根清单），并跑一次入口 import 冒烟；
+3. **平台选择**：冒烟通过后列出 DSH / AstrBot / NapCat / SnowLuma / iOS（Fish Pocket）/ Android DSH Go / Bilibili 直播通道：
+   - DSH / DSH Go / NapCat / iOS / Bilibili：复制**完整包根**（`core/ config/ hosts/ scripts/ upstream/` + 根清单），并跑一次入口 import 冒烟；
    - AstrBot：复制 `hosts/astrbot`（Python 端不依赖 JS 内核）；
    - SnowLuma：在仓库内 `npm install && npm run build`。
-4. **装完后**：DSH 插件页指向 `<target>/hosts/dsh`；DSH Go 在终端执行 `dsh plugin --profile web add <target>/hosts/dshgo`；iOS patch `name` 指向 `./plugins/fusion-companion-ios/hosts/ios/index.mjs`；NapCat 运行 `<target>/hosts/napcat/standalone.mjs`。
+4. **装完后**：DSH 插件页指向 `<target>/hosts/dsh`；DSH Go 在终端执行 `dsh plugin --profile web add <target>/hosts/dshgo`；Bilibili 配 `modules.channel.bilibili` 后运行 `<target>/hosts/bilibili/standalone.mjs`；iOS patch `name` 指向 `./plugins/fusion-companion-ios/hosts/ios/index.mjs`；NapCat 运行 `<target>/hosts/napcat/standalone.mjs`。
 
 ## 模板与清单
 
@@ -51,6 +52,15 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 10.8.0.1 --allow 
 
 - `fix-prompt.md`：Agent 修复提示词模板，占位符 `{{ERROR}}`、`{{TEST_OUTPUT}}`、`{{PLATFORM}}`、`{{NODE}}`、`{{COMMIT}}`、`{{SCRIPT}}` 等。
 - `issue-template.md`：Issue 报告模板，同样占位；填好的成品落 `issue-report.md`（不进 git）。
+
+## 非交互安装
+
+```bash
+python3 scripts/install.py --platform dsh --target ~/.dsh/plugins/fusion-companion --yes
+python3 scripts/install.py --platform bilibili --target ~/fusion-bilibili --yes
+```
+
+`--skip-hash` / `--skip-smoke` 只用于明确知道风险的调试；安装失败不会删除已有目标。
 
 ## 环境变量
 

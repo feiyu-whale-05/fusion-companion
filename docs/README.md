@@ -7,6 +7,8 @@
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 分层、事件总线、注入、工具面、状态服务位置 |
 | [HOSTS.md](HOSTS.md) | DSH / DSH Go / AstrBot / NapCat / SnowLuma / iOS 的契约与安装 |
 | [DSHGO.md](DSHGO.md) | Android DSH Go：原生状态条/面板、安装、降级 |
+| [BILIBILI.md](BILIBILI.md) | B 站直播弹幕：协议、配置、鱼灾背景与安全边界 |
+| [PERSONA.md](PERSONA.md) | 默认蓝色大肥鱼人设：来源、压缩范围、覆盖方式 |
 | [STATE-SERVICE.md](STATE-SERVICE.md) | 跨端共享状态：协议、鉴权、VPN 示例、限制 |
 | [CONFIG.md](CONFIG.md) | 配置文件位置、modules/inject/hosts/stateService 字段 |
 | [DATA.md](DATA.md) | 状态目录、字段、存档纪律、时间补推 |

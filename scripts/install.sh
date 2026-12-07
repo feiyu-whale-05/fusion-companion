@@ -178,25 +178,32 @@ emit_issue() {
 choose_platform() {
   echo
   log "冒烟测试通过。请选择要安装到的平台："
-  printf '  1) DSH 主端\n  2) AstrBot 端\n  3) NapCat 端\n  4) SnowLuma 端\n  5) iOS（Fish Pocket）端\n  6) Android DSH Go\n  0) 退出（不安装）\n'
+  printf '  1) DSH 主端\n  2) AstrBot 端\n  3) NapCat 端\n  4) SnowLuma 端\n  5) iOS（Fish Pocket）端\n  6) Android DSH Go\n  7) Bilibili 直播通道\n  0) 退出（不安装）\n'
   local choice
   read -r -p "请选择编号: " choice
   case "$choice" in
     0) pause_exit 0 ;;
-    1) install_platform dsh ;;
-    2) install_platform astrbot ;;
-    3) install_platform napcat ;;
-    4) install_platform snowluma ;;
-    5) install_platform ios ;;
-    6) install_platform dshgo ;;
+    1) install_platform dsh || { err "DSH 安装失败"; pause_exit 1; } ;;
+    2) install_platform astrbot || { err "AstrBot 安装失败"; pause_exit 1; } ;;
+    3) install_platform napcat || { err "NapCat 安装失败"; pause_exit 1; } ;;
+    4) install_platform snowluma || { err "SnowLuma 安装失败"; pause_exit 1; } ;;
+    5) install_platform ios || { err "iOS 安装失败"; pause_exit 1; } ;;
+    6) install_platform dshgo || { err "DSH Go 安装失败"; pause_exit 1; } ;;
+    7) install_platform bilibili || { err "Bilibili 安装失败"; pause_exit 1; } ;;
     *) err "无效选择。"; choose_platform ;;
   esac
 }
 
 copy_tree() { # src dst
   local src="$1" dst="$2"
-  mkdir -p "$dst"
-  cp -R "$src/." "$dst/"
+  if ! mkdir -p "$dst"; then
+    err "创建目录失败：$dst（检查权限 / 磁盘空间）"
+    return 1
+  fi
+  if ! cp -R "$src/." "$dst/"; then
+    err "复制失败：$src → $dst（检查权限 / 磁盘空间）"
+    return 1
+  fi
   log "已复制到 $dst"
 }
 
@@ -208,9 +215,9 @@ copy_package_root() { # dst
   for item in core config hosts scripts upstream package.json LICENSE README.md; do
     [ -e "$ROOT_DIR/$item" ] || continue
     if [ -d "$ROOT_DIR/$item" ]; then
-      copy_tree "$ROOT_DIR/$item" "$dst/$item"
+      copy_tree "$ROOT_DIR/$item" "$dst/$item" || return 1
     else
-      cp "$ROOT_DIR/$item" "$dst/$item"
+      cp "$ROOT_DIR/$item" "$dst/$item" || { err "复制失败：$ROOT_DIR/$item → $dst/$item"; return 1; }
     fi
   done
 }
@@ -222,7 +229,7 @@ install_platform() {
       local target="${DSH_HOME:-$HOME/.dsh}/plugins/fusion-companion"
       read -r -p "DSH 包目录（回车用 $target）: " input
       [ -n "$input" ] && target="$input"
-      copy_package_root "$target"
+      copy_package_root "$target" || return 1
       node "$ROOT_DIR/scripts/check-install.mjs" "$target/hosts/dsh/index.js" || warn "DSH 入口 import 冒烟失败，请检查 target 是否包含 core/ 与 config/。"
       warn "DSH 插件页 → 添加插件 → 指向 $target/hosts/dsh；重启一次 DSH。"
       ;;
@@ -230,22 +237,30 @@ install_platform() {
       local target="${DSH_GO_HOME:-$HOME/.dsh/dsh-go}/fusion-companion"
       read -r -p "Android DSH Go 包目录（回车用 $target）: " input
       [ -n "$input" ] && target="$input"
-      copy_package_root "$target"
+      copy_package_root "$target" || return 1
       node "$ROOT_DIR/scripts/check-install.mjs" "$target/hosts/dshgo/index.js" || warn "DSH Go 入口 import 冒烟失败，请检查 target 是否包含 core/、config/、hosts/dsh。"
       warn "在 DSH Go 的终端执行：dsh plugin --profile web add $target/hosts/dshgo；然后在 App 插件页启用。"
+      ;;
+    bilibili)
+      local target="${BILI_HOME:-$HOME/fusion-bilibili}"
+      read -r -p "Bilibili 通道包目录（回车用 $target）: " input
+      [ -n "$input" ] && target="$input"
+      copy_package_root "$target" || return 1
+      node "$ROOT_DIR/scripts/check-install.mjs" "$target/hosts/bilibili/index.mjs" || warn "Bilibili 入口 import 冒烟失败，请检查 target 是否包含 core/。"
+      warn "先改 modules.channel.bilibili.enabled=true、roomId；再运行：BILI_COOKIE='...' node $target/hosts/bilibili/standalone.mjs --room <id>"
       ;;
     astrbot)
       local target="${ASTRBOT_DATA:-$HOME/AstrBot/data}/plugins/fusion-companion"
       read -r -p "AstrBot data/plugins 目录（回车用 $target）: " input
       [ -n "$input" ] && target="$input"
-      copy_tree "$ROOT_DIR/hosts/astrbot" "$target"
+      copy_tree "$ROOT_DIR/hosts/astrbot" "$target" || return 1
       warn "重载 AstrBot 插件后，在目标会话发送 /fusion_state 验证。"
       ;;
     napcat)
       local target="${NAPCAT_HOME:-$HOME/fusion-napcat}"
       read -r -p "NapCat 包目录（回车用 $target）: " input
       [ -n "$input" ] && target="$input"
-      copy_package_root "$target"
+      copy_package_root "$target" || return 1
       log "运行：node $target/hosts/napcat/standalone.mjs --napcat ws://127.0.0.1:3001 --token <accessToken>"
       ;;
     snowluma)
@@ -258,7 +273,7 @@ install_platform() {
       local target="${FISH_POCKET_ENGINE:-$HOME/fish-pocket/engine}/plugins/fusion-companion-ios"
       read -r -p "Fish Pocket engine/plugins 目录（回车用 $target）: " input
       [ -n "$input" ] && target="$input"
-      copy_package_root "$target"
+      copy_package_root "$target" || return 1
       node "$ROOT_DIR/scripts/check-install.mjs" "$target/hosts/ios/index.mjs" || warn "iOS 入口 import 冒烟失败，请检查 target 是否包含 core/ 与 config/。"
       warn "把 $target/hosts/ios/ios.patch.yml 的 insert 条目并入 engine/ios.patch.yml（name 指向 ./plugins/fusion-companion-ios/hosts/ios/index.mjs）后重新构建引擎。"
       ;;

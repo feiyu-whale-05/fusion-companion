@@ -1,140 +1,208 @@
-# Fusion Companion · 融合陪伴套件
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="共栖 Fusion Companion" width="100%">
+</p>
 
-[![CI](https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Node](https://img.shields.io/badge/Node-%3E%3D20-339933.svg)](.nvmrc)
-[![Pages](https://img.shields.io/badge/Pages-online-5eead4.svg)](https://feiyu-whale-05.github.io/fusion-companion/)
+<h1 align="center">共栖 · Fusion Companion</h1>
 
-把 12 个 DSH / AstrBot / QQ 生态的陪伴插件融合为一体：**以 DSH 为中心宿主**，同一套领域内核（身体、记忆、心情、角色、外观、语音、主动触达、OneBot 通道），分别出 DSH 主端、AstrBot 端、NapCat 端、SnowLuma 端、iOS（Fish Pocket）端五版。
+<p align="center">
+  <strong>同一个她，在五个世界里醒来。</strong><br>
+  <sub>One her, waking across five worlds.</sub>
+</p>
 
-## 一句话结构
+<p align="center">
+  <a href="https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+  <a href=".nvmrc"><img alt="Node" src="https://img.shields.io/badge/Node-%3E%3D20-339933.svg"></a>
+  <a href="https://feiyu-whale-05.github.io/fusion-companion/"><img alt="Pages" src="https://img.shields.io/badge/Pages-online-5eead4.svg"></a>
+</p>
 
+<p align="center">
+  <a href="https://feiyu-whale-05.github.io/fusion-companion/">在线介绍</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#架构">架构</a> ·
+  <a href="docs/README.md">文档</a> ·
+  <a href="#项目状态">项目状态</a> ·
+  <a href="README.en.md">English</a>
+</p>
+
+---
+
+## 项目主旨
+
+> **陪伴不该被设备、宿主和会话切断。**
+>
+> 共栖把身体、记忆、心情和角色收进一套与宿主无关的内核，让她在 DSH、AstrBot、QQ、浏览器和手机之间，仍然是同一个她。
+
+「共栖」取的是共生（symbiosis）的意思：**不同的宿主，同一条生命线**。
+
+三个不妥协：
+
+- **连续性**——换端不是重新养一个，而是换一扇门。
+- **边界**——状态是本地的、可审计的、可拒绝的；不把私密数据默认交给云端。
+- **克制**——身体是方程算的，记忆是账本记的，情绪不是一句 prompt 贴上去的标签。
+
+## 为什么需要共栖
+
+DSH、AstrBot、QQ 生态里的陪伴插件，大多各自维护一套身体、记忆、心情和角色卡。
+结果是：
+
+- 在桌面聊过的她，换到 QQ 或手机就像失忆；
+- 每个插件一套工具名、一套注入格式、一套状态目录；
+- 想加一个“会累的身体”或“会淡的记忆”，要改遍所有宿主；
+- 插件一多，上下文互相覆盖，system prompt 越堆越长，缓存全废。
+
+共栖不是“再做一个更大的插件”。它把已有插件拆成**与宿主无关的领域内核**，
+再给每个宿主一层薄适配：工具名、注入口径、状态账本只有一套。
+
+## 是什么
+
+一套跨宿主陪伴内核，八个域：
+
+| 域 | 能力 |
+|---|---|
+| **body** | 触觉、温度、疲劳、饥饿、激素、器官、十二格身体、距离与欲望 |
+| **memory** | 只增不改的账本、四路激活度、思量链、转识成智、带出处的事实 |
+| **mood** | 每轮模型判定、八维底色、念头、约定、置信门槛与“一次只说一次” |
+| **persona** | 角色名、称呼、代词、人设正文、模式与音色 |
+| **appearance** | 桌宠 / 桌面娘 / 壁纸 / Live2D 状态与素材接缝 |
+| **voice** | TTS / STT 抽象；缺服务时降级为纯文本 |
+| **reach** | 主动开口、唤醒池、静默窗、按会话消费 |
+| **channel** | OneBot、QQ 私聊白名单、群 @ 窗口、消息补回 |
+
+配套：**14 个统一工具**（6 身体 + 5 记忆 + 3 心情）、五个宿主、一个可选的跨端状态服务。
+核心零第三方依赖，纯 Node ESM；`core/` 不 import 任何 DSH 符号。
+
+## 架构
+
+```text
+                ┌──────────── core/ · 与宿主无关 ────────────┐
+                │ body │ memory │ mood │ persona             │
+                │ appearance │ voice │ reach │ channel      │
+                └───────────────▲───────────────▲─────────────┘
+                                │               │
+        ┌───────────────────────┴───────┐   ┌───┴──────────────────────┐
+        │ hosts/dsh    Cordis bundle    │   │ hosts/ios   Fish Pocket  │
+        │ hosts/astrbot Python Star     │   │ hosts/napcat OneBot v11  │
+        │ hosts/snowluma TS + MCP       │   │                          │
+        └───────────────────────────────┘   └──────────────────────────┘
+                                │
+                    fusion-state（可选，唯一写入口）
+                    rev · eventId 幂等 · baseRev 409 · Bearer/CIDR
 ```
-                ┌──────────── 统一内核 core/（与宿主无关）────────────┐
-                │ body 身体 │ memory 记忆 │ mood 心情 │ persona 角色  │
-                │ appearance 外观 │ voice 语音 │ reach 主动触达 │ channel 通道 │
-                └───────────────▲───────────────▲───────────────▲────┘
-                          ┌─────┴─────┐   ┌─────┴─────┐   ┌────┴─────┐   ┌────┴─────┐
-                     DSH 主端(中心)  AstrBot 端   NapCat 端   SnowLuma 端  iOS(Fish Pocket)
-                     hosts/dsh       hosts/astrbot hosts/napcat hosts/snowluma hosts/ios
-```
 
-- **DSH 主端**：Cordis bundle，直接挂工具表、系统提示分段、Web 面板路由与事件钩子。
-- **AstrBot 端**：Python Star 插件，经本地桥接服务调内核；桥接不可达时降级到内置 Python 心情模块。
-- **NapCat 端**：独立 OneBot v11 客户端，无 DSH 时直连 NapCatQQ，背后是内核 HTTP 服务。
-- **SnowLuma 端**：TypeScript 插件，走 `@snowluma/sdk` 与 MCP，工具名与 DSH 端对齐。
-- **iOS 端**：在 Fish Pocket 内嵌引擎里运行的纯 JS 插件，契约与 DSH Cordis bundle 一致；适配沙盒目录、无 fork/exec、后台寿命与可选原生 addon 降级。
+设计原则：
 
-## 五个端怎么装
+- **宿主适配不写业务公式**；`core/` 可以被任何宿主捡走复用。
+- **注入走 `systemPrompt.context` 或消息末尾**，不改 system prompt 本身，保前缀缓存。
+- **记忆只增不改**；身体/心情按时间差补衰减，不挂定时器。
+- **外部依赖失败只降级**：桥接不可达 → 本地模块；语音缺失 → 文本；通道未配 → 内核照常运转。
+- **跨端共享是显式选项**：默认只落本机；要共享时由你提供 VPN/局域网和 token。
 
-| 端 | 位置 | 接入方式 |
-| --- | --- | --- |
-| DSH | `hosts/dsh/` | 插件页指向本目录；`cordis.patch.yml` 自动插入插件栈；重启一次 |
-| AstrBot | `hosts/astrbot/` | 整目录放入 `AstrBot/data/plugins/`；重载插件；`/fusion_state` 看快照 |
-| NapCat | `hosts/napcat/` | `node standalone.mjs --napcat ws://127.0.0.1:3001 --token <token>`；或 `--serve` 只起内核服务 |
-| SnowLuma | `hosts/snowluma/` | `npm i && npm run build`；按 SnowLuma 插件目录加载；`FUSION_BRIDGE_URL` 指内核服务 |
-| iOS | `hosts/ios/` | 放入 Fish Pocket `engine/plugins/fusion-companion-ios/`，`ios.patch.yml` 条目并入 `engine/ios.patch.yml`；详见 `hosts/ios/README.md` |
+## 五个宿主
 
-详细契约与配置见 [docs/HOSTS.md](docs/HOSTS.md)。
+| 宿主 | 形态 | 状态 |
+|---|---|---|
+| **DSH** | Cordis bundle：工具、注入、Web 路由、事件钩子 | ✅ 主端；安装/入口 import 已实测 |
+| **AstrBot** | Python Star + HTTP 桥接；不可达时本地心情模块 | ✅ 按 4.24.2+ API 重写；待真机 |
+| **NapCat** | 独立 OneBot v11 进程；可选 HTTP token | ✅ 可启动；默认不回注入 |
+| **SnowLuma** | TypeScript + MCP 工具镜像 | ⚠️ 骨架；SDK 版本待对齐 |
+| **iOS（Fish Pocket）** | 纯 JS 插件；沙盒、无 fork/exec、后台受限 | ✅ 安装/入口 import 已实测；待真机 |
 
-### 跨端共享同一份状态（P0）
+## 跨端同一份状态
 
-默认每个宿主各写本地 JSON。要让桌面 DSH、iOS、AstrBot、SnowLuma 共用同一个“她”，把 `config.stateService.role` 改成 `client`，在常开机器上跑状态服务：
+默认每个宿主各写本地 JSON。要让桌面、手机、QQ 共用同一个她，启动 `fusion-state`：
 
 ```bash
-FUSION_STATE_TOKEN='...' node scripts/state-service.mjs \
-  --host 10.8.0.1 --port 12742 --allow 10.8.0.0/24
+FUSION_STATE_TOKEN='一长串随机字符' \
+  node scripts/state-service.mjs \
+  --host 10.8.0.1 --port 12742 \
+  --allow 10.8.0.0/24
 ```
 
-`10.8.0.1` 换成你的 WireGuard / Tailscale / 局域网地址；本项目不实现 VPN，只认一个可达的 `host:port`。客户端把 `stateService.client.serverUrl` 指过去即可。协议、鉴权、离线队列和限制见 [docs/STATE-SERVICE.md](docs/STATE-SERVICE.md)。
+客户端把 `stateService.client.serverUrl` 指到 `10.8.0.1:12742`。
+项目**不实现 VPN**：`--host` 填 WireGuard / Tailscale 的接口地址，通道由你提供。
 
-## 内核模块对照（12 个上游 → 统一模块）
+- `eventId` 幂等；`baseRev` 冲突返回 409；批量 `baseRev` 整批拒绝，不会半批。
+- 非回环监听必须 Bearer + CIDR；`--trust-proxy` 必须同时启用 bearer。
+- POST 只接受 JSON，跨站 Origin 默认拒绝；`/v1/health` 只返回 `{ok:true}`。
+- 历史窗口不足时返回 `gap:true` + 完整快照，客户端不会把不完整增量当真。
 
-| 上游仓库 | 归入模块 | 集成方式 |
-| --- | --- | --- |
-| dsh-soma | `core/body/soma` 微分方程感官/内脏/激素/昼夜 | 源码迁入 vendor |
-| universal-body-clock | `core/body/zones` 十二格/八维/欲望/情绪余温 | 源码迁入 vendor |
-| dsh-body | `core/body/organs` 分钟级器官仿真 | 捆绑包对接 |
-| shihai（remember/body/reach/qq-bridge） | `core/memory/ledger`、`core/body/feel`、`core/reach`、`core/channel` | 源码迁入 vendor |
-| dsh-dafeiyu-dot | `core/memory/palace`、`core/persona`、`core/voice` | 源码迁入 vendor |
-| memory-brain 忆核大脑 | `services/memory-brain` 独立 Python 记忆服务 | HTTP 接入 |
-| dsh-mnemosyne | `core/memory/evolving` 演化记忆 | 源码迁入 vendor |
-| dsh-nexttavern | 捆绑角色酒馆包（可选伴侣包） | 挂载清单 + 事件胶水 |
-| astrbot fish_heart | `hosts/astrbot/modules` 九维心情/念头/约定/梦 | 源码迁入 vendor |
-| dsh-feiyu-mood | `core/mood/model-judge` 模型判心情/七维/时间线 | 源码迁入 vendor |
-| dsh-her | `core/appearance/her` 桌面娘/壁纸/语音/主动开口 | 捆绑包对接 |
-| dsh-pet | `core/appearance/pet` 桌宠动画/物理/待办/睡觉 | 捆绑包对接 |
+完整协议、Tunnel 示例和限制见 [docs/STATE-SERVICE.md](docs/STATE-SERVICE.md)。
 
-完整溯源（许可证、路径、工具名）见 [upstream/manifest.json](upstream/manifest.json)，设计取舍见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)，数据账本约定见 [docs/DATA.md](docs/DATA.md)。
+## 快速开始
 
-## 目录速览
+**要求**：Node.js ≥ 20（推荐 22）；AstrBot 端另需 Python 3；核心不需要 `npm install`。
 
-```
-fusion-companion/
-├── config/default.json          # 全局模块开关与常数
-├── core/
-│   ├── common/                  # 路径/存档/时钟/总线/事件/配置
-│   ├── body/  memory/  mood/     # 身体 / 记忆 / 心情门面 + vendor 上游引擎
-│   ├── persona/ appearance/ voice/ reach/ channel/ tools/
-│   └── context.js               # FusionContext 组装全部门面与工具表
-├── hosts/
-│   ├── dsh/                     # ★ DSH Cordis bundle 主端
-│   ├── astrbot/                 # AstrBot Python Star 壳 + 桥接 + 心情模块
-│   ├── napcat/                  # 独立 OneBot v11 桥 + 内核 HTTP 服务
-│   ├── snowluma/                # TS 插件 + MCP 工具镜像
-│   └── ios/                     # iOS（Fish Pocket）纯 JS 插件 + 原生接缝
-├── services/memory-brain/        # 外部记忆服务接入说明
-├── upstream/manifest.json        # 12 仓溯源清单
-├── docs/                        # 架构 / 对照 / 宿主 / 数据
-└── test/smoke.test.mjs          # 内核冒烟测试
+```bash
+git clone https://github.com/feiyu-whale-05/fusion-companion.git
+cd fusion-companion
+bash scripts/install.sh
 ```
 
-## 文档
+安装器会校验哈希、跑冒烟，然后让你选宿主：
 
-在线介绍页：[feiyu-whale-05.github.io/fusion-companion](https://feiyu-whale-05.github.io/fusion-companion/)
+- **DSH**：选 `1`。装完在 DSH 插件页「添加插件」指向安装目录下的 `hosts/dsh`，重启一次。
+- **iOS**：选 `5`。把 `hosts/ios/ios.patch.yml` 的条目并入 `engine/ios.patch.yml`，再构建引擎。
+- **NapCat**：选 `3`。运行 `<target>/hosts/napcat/standalone.mjs --napcat ...`。
+- **AstrBot**：选 `2`。把目录放进 `AstrBot/data/plugins/`，重载插件。
 
-完整索引见 [docs/README.md](docs/README.md)：
-
-- 架构与分层：[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- 各宿主安装：[docs/HOSTS.md](docs/HOSTS.md)
-- 跨端状态服务：[docs/STATE-SERVICE.md](docs/STATE-SERVICE.md)
-- 配置字段：[docs/CONFIG.md](docs/CONFIG.md)
-- 数据与账本：[docs/DATA.md](docs/DATA.md)
-- 故障排查：[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
-- 进度与待办：[docs/STATUS.md](docs/STATUS.md)
-
-## 跑测试
+手动验证：
 
 ```bash
 node --test test/smoke.test.mjs
 node --test test/state-service.test.mjs
-node --test test/event-store.test.mjs
 node --test test/core-fixes.test.mjs
+node --test test/event-store.test.mjs
 node --test test/hosts-client.test.mjs
-python3 -m py_compile hosts/astrbot/bridge.py
 python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 ```
 
-冒烟用临时 `FUSION_HOME`，不写真实账本：建上下文、注册工具、合成注入行、走一次记忆→心情→身体的互绑链路。
-状态服务测试覆盖跨客户端读写、幂等、409、重启恢复；宿主测试覆盖 DSH/iOS 的 client 模式。
+## 项目状态
 
-## 一键安装
+这是一个**可安装、可启动的实验性内核**，不是生产级产品：
 
-跨平台启动器在 `scripts/`：`install.sh`（Linux/macOS）、`install.ps1`（PowerShell）、`install.bat`（cmd）、`install.scpt` 与 `install.app`（macOS 双击）。流程：哈希校验 → 冒烟测试门禁 → 平台选择 → 安装到对应宿主；失败时可生成 Agent 修复提示词或 Issue 模板。详见 [scripts/README.md](scripts/README.md)。
+- ✅ 统一内核、14 工具、五端骨架；DSH/iOS 安装与入口 import 实测通过。
+- ✅ 状态服务：rev、幂等、409、gap、离线队列、Bearer/CIDR、trustProxy、配置脱敏。
+- ✅ 人设正文注入、reach 日重置/会话过滤、body_dim 零值、mood 默认维度等审计修复。
+- ⚠️ 12 个上游的源码/接缝已在仓库，但 vendor 引擎还没全部接到门面；当前门面用最小状态兜底。
+- ⚠️ DSH 面板 slot、AstrBot 真机、iOS 真机、Windows 安装器尚未逐项验证。
+- ⚠️ 许可证是混合的（MIT + AGPL/GPL/自有许可），分发前读 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
-> 安装器会复制**完整包根**（`core/`、`config/`、`hosts/`、`scripts/` 等），并跑一次入口 import 冒烟。DSH 装完后在插件页指向 `<target>/hosts/dsh`；iOS 的 patch `name` 指向 `./plugins/fusion-companion-ios/hosts/ios/index.mjs`。只拷 `hosts/<端>` 会缺 `../../core/`。
+## 目录
+
+```text
+core/                统一内核：common + 八域门面 + vendor 引擎
+hosts/               dsh / astrbot / napcat / snowluma / ios
+config/default.json  模块开关、注入顺序、stateService
+docs/                架构 / 宿主 / 状态服务 / 配置 / 排障 / 状态
+scripts/             安装器、状态服务、校验清单
+test/                冒烟、状态、事件日志、宿主、核心修复
+upstream/            12 仓溯源与许可证
+```
+
+## 文档
+
+| 我想…… | 入口 |
+|---|---|
+| 装到某个宿主 | [docs/HOSTS.md](docs/HOSTS.md) |
+| 多端共享状态 | [docs/STATE-SERVICE.md](docs/STATE-SERVICE.md) |
+| 改代码 / 看契约 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| 查配置字段 | [docs/CONFIG.md](docs/CONFIG.md) |
+| 排查故障 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) |
+| 看哪些还没做完 | [docs/STATUS.md](docs/STATUS.md) · [ROADMAP.md](ROADMAP.md) |
 
 ## 参与贡献
 
-- 想改代码：先读 [CONTRIBUTING.md](CONTRIBUTING.md)、[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)、[docs/STATUS.md](docs/STATUS.md)。
-- 遇到问题：[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) 和 [SUPPORT.md](SUPPORT.md)。
-- 安全漏洞：不要公开提 Issue，走 [SECURITY.md](SECURITY.md)。
-- 变更记录与方向：[CHANGELOG.md](CHANGELOG.md)、[ROADMAP.md](ROADMAP.md)。
-- 作者与治理：[AUTHORS.md](AUTHORS.md)、[GOVERNANCE.md](GOVERNANCE.md)。
-- 第三方许可证：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+见 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题不要公开提 Issue，走 [SECURITY.md](SECURITY.md)。
+第三方许可证与上游署名见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和
+[upstream/manifest.json](upstream/manifest.json)。
 
-## 许可与合规
+## 许可
 
-- 融合套件自研部分：MIT。
-- 上游各组件许可证随源码保留在对应 `vendor/` 与 `upstream/manifest.json`：其中 memory-brain 为 AGPL-3.0-only、dsh-mnemosyne 为 AGPL-3.0-or-later、dsh-nexttavern 为 GPL-3.0-only、dsh-feiyu-mood 为其自有插件许可 1.2。二次分发时须分别遵守对应许可证。
-- 身体/器官仿真参数均为工程假设，未经人体或临床实测，不构成医疗、营养或健康判断依据。
+自研部分 **MIT**；`vendor/`、`bundle/`、`hosts/astrbot/modules/`、`services/memory-brain/`
+中的上游代码保留各自许可证（AGPL-3.0 / GPL-3.0 / 自有许可 1.2）。
+二次分发前请逐个核对，不要声称整个组合是纯 MIT。
+
+---
+
+<p align="center"><sub>共栖 · 不同的宿主，同一条生命线。</sub></p>

@@ -16,6 +16,7 @@
 - AstrBot 桥接协议测试（mock HTTP，3 条）。
 - Bearer token、CIDR 白名单、可选 TLS；非回环地址缺少 token/CIDR 时拒绝启动。
 - `rev` 单调递增、`eventId` 幂等、`baseRev` 冲突返回 409。
+- README 改版：项目中文名「共栖」、主旨「同一个她，在五个世界里醒来」、中英双语入口与 banner。
 - GitHub Pages 中英双语介绍页：`docs/index.html` + `docs/assets/site.css`。
 - 文档：[docs/STATE-SERVICE.md](docs/STATE-SERVICE.md)、[docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)。
 - 社区文件：CONTRIBUTING、SECURITY、SUPPORT、CODE_OF_CONDUCT、ROADMAP、THIRD_PARTY_NOTICES、Issue/PR 模板、CI。

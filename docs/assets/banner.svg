@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="300" viewBox="0 0 1120 300" role="img" aria-label="共栖 Fusion Companion">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070b16"/>
+      <stop offset="0.55" stop-color="#0b1222"/>
+      <stop offset="1" stop-color="#101a33"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="0.55" stop-color="#60a5fa"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.18" cy="0.1" r="0.8">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1120" height="300" fill="url(#bg)"/>
+  <rect width="1120" height="300" fill="url(#glow)"/>
+  <g opacity="0.55" stroke="#5eead4" stroke-width="1.2" fill="none">
+    <path d="M0 232c120 0 120-54 240-54s120 54 240 54 120-40 240-40 120 34 240 34 120-26 160-26"/>
+    <path d="M0 252c120 0 120-54 240-54s120 54 240 54 120-40 240-40 120 34 240 34 120-26 160-26" opacity="0.45"/>
+  </g>
+  <g font-family="system-ui, -apple-system, 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif">
+    <text x="72" y="92" fill="#9fb0cc" font-size="15" letter-spacing="5">CROSS-HOST COMPANION KERNEL</text>
+    <text x="68" y="176" fill="#e8eefc" font-size="64" font-weight="700" letter-spacing="4">共栖</text>
+    <text x="210" y="174" fill="url(#accent)" font-size="30" font-weight="600">Fusion Companion</text>
+    <text x="72" y="222" fill="#c7d5ee" font-size="21">同一个她，在五个世界里醒来。</text>
+    <text x="72" y="258" fill="#6f819f" font-size="15">One her, waking across five worlds. Body · Memory · Mood · Persona · Voice</text>
+  </g>
+  <g transform="translate(900 72)">
+    <circle cx="64" cy="64" r="58" fill="none" stroke="#5eead4" stroke-opacity="0.35"/>
+    <circle cx="64" cy="64" r="40" fill="none" stroke="#60a5fa" stroke-opacity="0.3"/>
+    <path d="M18 78c10 0 10-16 20-16s10 16 20 16 10-9 20-9 10 9 20 9 10-7 12-7v10c-9 0-11 9-22 9s-10-16-20-16-10 16-20 16-10-9-20-9-10 7-10 7z" fill="url(#accent)"/>
+    <circle cx="86" cy="44" r="4" fill="#e8eefc"/>
+  </g>
+</svg>

@@ -1,7 +1,7 @@
 {
   "name": "fusion-companion",
   "version": "0.1.0",
-  "description": "融合陪伴套件：DSH 为中心，统一身体/记忆/心情/角色/外观/语音/触达/通道内核，出 DSH/AstrBot/NapCat/SnowLuma/iOS 五端",
+  "description": "共栖 · Fusion Companion：同一个她，在五个世界里醒来。DSH / AstrBot / NapCat / SnowLuma / iOS 跨宿主陪伴内核。",
   "type": "module",
   "private": true,
   "license": "MIT",

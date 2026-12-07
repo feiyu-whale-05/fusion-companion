@@ -16,13 +16,14 @@ Fish Pocket 在内嵌 nodejs-mobile Worker 里跑 DSH `0.2.2-rc.5`，插件形�
 
 ### 方式一：作为 Fish Pocket 工程内置插件（自编译）
 
-1. 把本目录内容放到 Fish Pocket 引擎插件目录：
+1. 把**完整包根**（含 `core/`、`config/`、`hosts/`）放到：
    `engine/plugins/fusion-companion-ios/`
+   只拷 `hosts/ios` 会缺 `../../core/`。
 2. 在 `engine/ios.patch.yml` 的 `insert:` 段加入（口径见本仓 `ios.patch.yml`）：
 
    ```yaml
    - id: fusion-companion-ios
-     name: ./plugins/fusion-companion-ios/index.mjs
+     name: ./plugins/fusion-companion-ios/hosts/ios/index.mjs
    ```
 3. 按 Fish Pocket 文档构建引擎与 App（`scripts/build-engine.sh` 等）。
 

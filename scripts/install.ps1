@@ -174,14 +174,29 @@ function Copy-Tree($src, $dst) {
   Write-Log "已复制到 $dst"
 }
 
+function Copy-PackageRoot($dst) {
+  New-Item -ItemType Directory -Force -Path $dst | Out-Null
+  foreach ($item in @('core','config','hosts','scripts','upstream','package.json','LICENSE','README.md')) {
+    $src = Join-Path $RootDir $item
+    if (-not (Test-Path $src)) { continue }
+    if ((Get-Item $src).PSIsContainer) {
+      Copy-Tree $src (Join-Path $dst $item)
+    } else {
+      Copy-Item -Force $src (Join-Path $dst $item)
+    }
+  }
+}
+
 function Install-Platform($key) {
   switch ($key) {
     'dsh' {
       $target = if ($Env:DSH_HOME) { Join-Path $Env:DSH_HOME 'plugins/fusion-companion' } else { Join-Path $HOME '.dsh/plugins/fusion-companion' }
       $userInput = Read-Host "DSH 插件目录（回车用 $target）"
       if ($userInput) { $target = $userInput }
-      Copy-Tree (Join-Path $RootDir 'hosts/dsh') $target
-      Write-Warn2 '把 hosts/dsh/cordis.patch.yml 的 insert 条目并入 DSH 配置后重启一次 DSH。'
+      Copy-PackageRoot $target
+      node (Join-Path $RootDir 'scripts/check-install.mjs') (Join-Path $target 'hosts/dsh/index.js')
+      if ($LASTEXITCODE -ne 0) { Write-Warn2 'DSH 入口 import 冒烟失败，请检查 target 是否包含 core/ 与 config/。' }
+      Write-Warn2 "DSH 插件页 → 添加插件 → 指向 $target/hosts/dsh；重启一次 DSH。"
     }
     'astrbot' {
       $target = if ($Env:ASTRBOT_DATA) { Join-Path $Env:ASTRBOT_DATA 'plugins/fusion-companion' } else { Join-Path $HOME 'AstrBot/data/plugins/fusion-companion' }
@@ -194,8 +209,8 @@ function Install-Platform($key) {
       $target = if ($Env:NAPCAT_HOME) { $Env:NAPCAT_HOME } else { Join-Path $HOME 'fusion-napcat' }
       $userInput = Read-Host "NapCat 桥接目录（回车用 $target）"
       if ($userInput) { $target = $userInput }
-      Copy-Tree (Join-Path $RootDir 'hosts/napcat') $target
-      Write-Log "运行：node $target/standalone.mjs --napcat ws://127.0.0.1:3001 --token <accessToken>"
+      Copy-PackageRoot $target
+      Write-Log "运行：node $target/hosts/napcat/standalone.mjs --napcat ws://127.0.0.1:3001 --token <accessToken>"
     }
     'snowluma' {
       $target = Join-Path $RootDir 'hosts/snowluma'
@@ -211,8 +226,10 @@ function Install-Platform($key) {
       $target = if ($Env:FISH_POCKET_ENGINE) { Join-Path $Env:FISH_POCKET_ENGINE 'plugins/fusion-companion-ios' } else { Join-Path $HOME 'fish-pocket/engine/plugins/fusion-companion-ios' }
       $userInput = Read-Host "Fish Pocket engine/plugins 目录（回车用 $target）"
       if ($userInput) { $target = $userInput }
-      Copy-Tree (Join-Path $RootDir 'hosts/ios') $target
-      Write-Warn2 '把 ios.patch.yml 的 insert 条目并入 engine/ios.patch.yml 后重新构建引擎。'
+      Copy-PackageRoot $target
+      node (Join-Path $RootDir 'scripts/check-install.mjs') (Join-Path $target 'hosts/ios/index.mjs')
+      if ($LASTEXITCODE -ne 0) { Write-Warn2 'iOS 入口 import 冒烟失败，请检查 target 是否包含 core/ 与 config/。' }
+      Write-Warn2 '把 hosts/ios/ios.patch.yml 的 insert 条目并入 engine/ios.patch.yml（name 指向 ./plugins/fusion-companion-ios/hosts/ios/index.mjs）后重新构建引擎。'
     }
   }
   Write-Log "$key 端安装完成。"

@@ -20,8 +20,8 @@
 - [ ] **DSH 真机联调**：真实 profile 里的 `tools.register`、`systemPrompt.context`、Web 路由签名。
 - [ ] **vendor 引擎接线**：先接 `soma` / `zones`，再扩到 ledger / evolving / palace。
 - [x] 安全审计首批：`trustProxy`/Origin/Content-Type、health 脱敏、配置脱敏/白名单、deviceId 清洗、LICENSE 纯 MIT。
-- [ ] **AstrBot API 重写**：`@filter.on_message`、`is_group_message`、at 判定按 4.24.2+ 实测。
-- [ ] **安装器自包含**：复制完整包根或打 bundle，补安装后 import 冒烟。
+- [x] AstrBot API 重写：`event_message_type(ALL)`、`is_private_chat`、`is_wake_up`、`on_llm_request` 注入；待真机。
+- [x] 安装器自包含：DSH/NapCat/iOS 复制完整包根 + 入口 import 冒烟；DSH/iOS 临时目标实测。
 - [ ] **NapCat HTTP 鉴权**：至少可选 bearer，默认不暴露注入。
 
 ## 再往后（P2）

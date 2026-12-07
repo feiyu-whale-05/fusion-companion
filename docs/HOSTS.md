@@ -117,7 +117,7 @@ npm run build   # tsc 输出 dist/
 | 原生能力可选 | 通知/朗读经 addon 接缝，失败只记日志不外抛 |
 | 主动触达 | 后台挂起不保证准时；静默窗判断在内核 |
 
-**安装**：把本目录放到 Fish Pocket `engine/plugins/fusion-companion-ios/`，patch 条目并入 `engine/ios.patch.yml` 后构建引擎；或作为纯 JS bundle 装进 profile。详见 `hosts/ios/README.md`。
+**安装**：把**完整包根**（含 `core/`、`config/`、`hosts/`）放到 Fish Pocket `engine/plugins/fusion-companion-ios/`；patch 条目 `name` 指向 `./plugins/fusion-companion-ios/hosts/ios/index.mjs`，并入 `engine/ios.patch.yml` 后构建引擎。只拷 `hosts/ios` 会缺 `../../core/`。详见 `hosts/ios/README.md`。
 
 **跨端 client 模式**：同 `config.stateService.role=client` + `client.serverUrl`。iOS 只在前台拉取/提交，后台挂起期间不保持连接；离线队列只在进程内，重启不保证保留。
 

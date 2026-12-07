@@ -35,7 +35,11 @@ FUSION_STATE_TOKEN='...' node scripts/state-service.mjs --host 10.8.0.1 --allow 
      - **提 Issue**：按 `issue-template.md` 填好后写到 `issue-report.md` 并打印；
      - **重新下载 / 重新克隆仓库**；
      - **停止安装**。
-3. **平台选择**：冒烟通过后列出 DSH / AstrBot / NapCat / SnowLuma / iOS（Fish Pocket），选定后把对应 `hosts/<端>` 复制到目标目录，并给出 patch 合并 / 启动命令提示。
+3. **平台选择**：冒烟通过后列出 DSH / AstrBot / NapCat / SnowLuma / iOS（Fish Pocket）：
+   - DSH / NapCat / iOS：复制**完整包根**（`core/ config/ hosts/ scripts/ upstream/` + 根清单），并跑一次入口 import 冒烟；
+   - AstrBot：复制 `hosts/astrbot`（Python 端不依赖 JS 内核）；
+   - SnowLuma：在仓库内 `npm install && npm run build`。
+4. **装完后**：DSH 插件页指向 `<target>/hosts/dsh`；iOS patch `name` 指向 `./plugins/fusion-companion-ios/hosts/ios/index.mjs`；NapCat 运行 `<target>/hosts/napcat/standalone.mjs`。
 
 ## 模板与清单
 

@@ -4,6 +4,6 @@
 # 或作为 profile 层 patch 由插件管理器装载。
 - insert:
     - id: fusion-companion-ios
-      name: ./plugins/fusion-companion-ios/index.mjs
+      name: ./plugins/fusion-companion-ios/hosts/ios/index.mjs
       config:
         enabled: true

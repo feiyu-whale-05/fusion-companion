@@ -3,13 +3,19 @@
 
 职责：
   1. 收 AstrBot 事件 → 翻译成统一入站消息 → 交 CoreBridge
-  2. 把内核注入段拼进本轮上下文（走消息末尾 / context，不改 system_prompt，保前缀缓存）
+  2. 把内核注入段挂到本轮 LLM 请求的用户提示末尾（不改 system_prompt，保前缀缓存）
   3. 一轮结束后把对话交给心情判定；主动触达由桥接侧调度
 
 设计原则（沿用上游 fish_heart）：
   - 不建第二套记忆，不 import 其它插件模块，不改写已有记忆数据
   - 注入钩子只做追加，不覆盖别人的内容
   - 任何外部依赖（LLM / 桥接 / 历史）失败只降级、不抛错
+
+API 基线：AstrBot >= 4.24.2
+  - 消息入口用 @filter.event_message_type(filter.EventMessageType.ALL)
+  - 私聊判定用 event.is_private_chat()
+  - @/唤醒判定用 event.is_wake_up()
+  - 结果用 event.set_result(event.plain_result(...))，chain_result 只负责构造结果
 """
 from __future__ import annotations
 
@@ -18,9 +24,8 @@ from typing import Any
 
 from astrbot.api import logger
 from astrbot.api.event import AstrMessageEvent, filter
-from astrbot.api.message_components import Plain
+from astrbot.api.message_components import Plain  # noqa: F401  (保留给后续富文本回复)
 from astrbot.api.star import Context, Star, register
-from astrbot.core.message.message_event_result import MessageChain
 
 from .bridge import CoreBridge
 
@@ -36,6 +41,7 @@ class FusionCompanion(Star):
         super().__init__(context)
         self.bridge = CoreBridge()
         self._local_modules: dict[str, Any] = {}
+        self._injections: dict[str, str] = {}
 
     # ---------- 本地降级模块懒加载（移植自 fish_heart） ----------
     def _load_local(self, name: str):
@@ -51,7 +57,7 @@ class FusionCompanion(Star):
             return None
 
     # ---------- 消息入口 ----------
-    @filter.on_message()
+    @filter.event_message_type(filter.EventMessageType.ALL)
     async def on_message(self, event: AstrMessageEvent):
         text = self._event_text(event)
         if not text:
@@ -65,15 +71,14 @@ class FusionCompanion(Star):
             "groupId": event.get_group_id() or None,
             "text": text,
             "atMe": self._at_me(event),
-            "whisper": not event.is_group_message(),
+            "whisper": event.is_private_chat(),
         }
 
         result = await asyncio.to_thread(self.bridge.accept_inbound, msg)
         injection = result.get("injection") or ""
-
-        # 心境注记挂到本轮消息末尾（不改 system_prompt，保前缀缓存）
         if injection:
-            event.chain_result([Plain(f"\n（{injection}）")])
+            # 不在 on_message 里直接回 QQ；留给本轮 LLM 请求的用户提示末尾。
+            self._injections[event.session_id] = injection
 
         # 一轮结束后交心情判定；这里只递上下文，判定口径在内核侧
         await asyncio.to_thread(
@@ -81,11 +86,20 @@ class FusionCompanion(Star):
             {"source": "user", "userText": text, "confidence": 1.0},
         )
 
-    # ---------- 工具/命令：看快照 ----------
+    # ---------- 注入到 LLM 请求（不改 system_prompt） ----------
+    @filter.on_llm_request()
+    async def on_llm_request(self, event: AstrMessageEvent, req):
+        injection = self._injections.pop(event.session_id, None)
+        if not injection:
+            return
+        base = req.prompt or ""
+        req.prompt = f"{base}\n\n（{injection}）" if base else f"（{injection}）"
+
+    # ---------- 命令：看快照 ----------
     @filter.command("fusion_state")
     async def fusion_state(self, event: AstrMessageEvent):
         snap = await asyncio.to_thread(self.bridge.snapshot)
-        await event.reply(MessageChain([Plain(str(snap)[:500])]))
+        event.set_result(event.plain_result(str(snap)[:500]))
 
     # ---------- 工具 ----------
     @staticmethod
@@ -98,6 +112,6 @@ class FusionCompanion(Star):
     @staticmethod
     def _at_me(event: AstrMessageEvent) -> bool:
         try:
-            return bool(event.is_at_or_mention())
+            return bool(event.is_wake_up())
         except Exception:
             return False

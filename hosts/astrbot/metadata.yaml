@@ -7,7 +7,7 @@ desc: |
   不建第二套记忆、不改写已有记忆数据。
 version: 0.1.0
 author: fusion
-repo: "https://github.com/your-org/fusion-companion"
+repo: "https://github.com/feiyu-whale-05/fusion-companion"
 astrbot_version: ">=4.24.2"
 support_platforms:
   - aiocqhttp

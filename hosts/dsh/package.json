@@ -1,14 +1,35 @@
 {
-  "name": "fusion-companion-dsh",
+  "name": "fusion-companion",
   "version": "0.1.0",
   "description": "融合陪伴套件 · DSH 主端（身体 / 记忆 / 心情 / 角色 / 外观 / 语音 / 主动触达 / OneBot 通道）",
   "type": "module",
   "main": "./index.js",
   "private": true,
   "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "routes.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
     }
   },
   "engines": {

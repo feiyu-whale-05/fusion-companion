@@ -122,7 +122,7 @@ python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 
 跨平台启动器在 `scripts/`：`install.sh`（Linux/macOS）、`install.ps1`（PowerShell）、`install.bat`（cmd）、`install.scpt` 与 `install.app`（macOS 双击）。流程：哈希校验 → 冒烟测试门禁 → 平台选择 → 安装到对应宿主；失败时可生成 Agent 修复提示词或 Issue 模板。详见 [scripts/README.md](scripts/README.md)。
 
-> ⚠️ 安装器目前是骨架：它会单独复制 `hosts/<端>`，而 DSH/iOS 入口依赖仓库里的 `../../core/`。优先把插件页指到**完整仓库**的 `hosts/dsh/`，或按 `core/`、`config/`、`hosts/` 的相对布局打包；不要直接把 `hosts/dsh` 单独拷到一个空目录。
+> 安装器会复制**完整包根**（`core/`、`config/`、`hosts/`、`scripts/` 等），并跑一次入口 import 冒烟。DSH 装完后在插件页指向 `<target>/hosts/dsh`；iOS 的 patch `name` 指向 `./plugins/fusion-companion-ios/hosts/ios/index.mjs`。只拷 `hosts/<端>` 会缺 `../../core/`。
 
 ## 参与贡献
 

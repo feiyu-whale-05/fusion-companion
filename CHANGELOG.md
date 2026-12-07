@@ -35,7 +35,7 @@
 - DSH 配置 GET 脱敏 token，POST 只接受已知顶层键、同源 JSON、原子写入。
 - 人设正文现在会注入；channel 接受宿主传入的 `senderId`；reach 日上限跨日重置并按会话消费。
 - `body_dim` 保留 0；mood 默认走 `calm`，未知维度明确返回 `unknown-dim`。
-- NapCat：`--port 0` 生效；默认不回注入（需 `--echo`）；畸形 Host 返回 400。
+- NapCat：`--port 0` 生效；默认不回注入（需 `--echo`）；畸形 Host 返回 400；HTTP 面支持 `--http-token`，并校验 JSON/Origin。
 - `deviceId` 清洗，避免 cachePath 路径穿越。
 - LICENSE 恢复纯 MIT 文本；第三方声明保留在 `THIRD_PARTY_NOTICES.md`。
 - `--insecure` 现在真的允许 `mode=none` 的非回环匿名访问（仍受 CIDR 限制）。

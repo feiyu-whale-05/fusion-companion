@@ -49,6 +49,9 @@ node standalone.mjs --serve --port 12742
 
 # 连 NapCatQQ 正向 WebSocket，跑完整桥
 node standalone.mjs --napcat ws://127.0.0.1:3001 --token <accessToken>
+
+# 给本机 HTTP 面加可选 bearer（建议；不设则仅 127.0.0.1 + Origin/Content-Type 校验）
+node standalone.mjs --serve --http-token <local-token>
 ```
 
 **默认不回注入**：独立桥收到消息后只写日志，不会把 `injectionText()`（身体/心情/记忆片段）当 QQ 回复发出去；
@@ -70,7 +73,8 @@ node standalone.mjs --napcat ws://127.0.0.1:3001 --token <accessToken>
 | POST | `/api/fusion/mood/judge` | 心情判定入库 |
 | POST | `/api/fusion/reach` | 主动触达留话 |
 
-> 安全：网关默认只监听 127.0.0.1，**无令牌鉴权**；不要把 12742 转发公网。跨进程/跨网段使用时请在前面加带鉴权的反代，或改用 `fusion-state` 的 bearer + CIDR。
+> 安全：网关默认只监听 127.0.0.1；HTTP 面默认无 token，但会拒绝非 `application/json` 的 POST 和跨站 Origin。
+> 跨进程/跨网段使用时请加 `--http-token`（或 `FUSION_NAPCAT_TOKEN`），或改用 `fusion-state` 的 bearer + CIDR；不要把 12742 直接转发公网。
 
 ## 4. SnowLuma 端
 

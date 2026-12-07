@@ -21,10 +21,29 @@ const fusion = createContext({ host: args.napcat ? 'napcat' : 'service' })
 // ---------- HTTP 内核服务 ----------
 const HTTP_PORT = args.port !== undefined ? Number(args.port) : Number(process.env.FUSION_PORT ?? 12742)
 const ECHO_INJECTION = Boolean(args.echo) || process.env.FUSION_NAPCAT_ECHO === '1'
+const HTTP_TOKEN = args.httpToken || process.env.FUSION_NAPCAT_TOKEN || ''
 
 async function startHttp() {
   const { createServer } = await import('node:http')
   const server = createServer((req, res) => {
+    if (HTTP_TOKEN && String(req.headers.authorization || '') !== `Bearer ${HTTP_TOKEN}`) {
+      return sendJson(res, 401, { ok: false, error: 'unauthorized' })
+    }
+    if (req.method === 'POST') {
+      if (!String(req.headers['content-type'] || '').toLowerCase().includes('application/json')) {
+        return sendJson(res, 415, { ok: false, error: 'json-content-type-required' })
+      }
+      const origin = String(req.headers.origin || '').trim()
+      if (origin) {
+        try {
+          if (new URL(origin).host !== String(req.headers.host || '')) {
+            return sendJson(res, 403, { ok: false, error: 'origin-not-allowed' })
+          }
+        } catch {
+          return sendJson(res, 403, { ok: false, error: 'origin-not-allowed' })
+        }
+      }
+    }
     let url
     try {
       url = new URL(req.url, `http://${req.headers.host || '127.0.0.1'}`)
@@ -148,6 +167,7 @@ function parseArgs(argv) {
     else if (a === '--token') out.token = argv[++i]
     else if (a === '--port') out.port = Number(argv[++i])
     else if (a === '--echo') out.echo = true
+    else if (a === '--http-token') out.httpToken = argv[++i]
   }
   return out
 }

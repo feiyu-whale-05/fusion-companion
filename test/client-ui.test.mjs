@@ -7,7 +7,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
-test('DSH client 注册 settings.section label/icon 与 sidebar.footer.action', () => {
+test('DSH client 注册 settings label/icon、sidebar.panellist/main 与 footer', () => {
   const code = readFileSync(join(process.cwd(), 'hosts/dsh/client.js'), 'utf8')
   let definition
   const window = { __ModuleLoader__: { load: (value) => { definition = value } } }
@@ -26,6 +26,7 @@ test('DSH client 注册 settings.section label/icon 与 sidebar.footer.action', 
   }
   const ctx = {
     effect: (fn) => fn(),
+    layout: { selectPanel: () => {} },
     locale: {
       register: () => () => {},
       bind: () => (key) => key,
@@ -43,7 +44,7 @@ test('DSH client 注册 settings.section label/icon 与 sidebar.footer.action', 
     assert.equal(name, 'react')
     return React
   })
-  assert.deepEqual(plugin.inject, ['slots', 'locale'])
+  assert.deepEqual(plugin.inject, ['slots', 'locale', 'layout'])
   plugin.apply(ctx)
 
   const section = registrations.find((r) => r.options.name === 'settings.section')
@@ -55,6 +56,15 @@ test('DSH client 注册 settings.section label/icon 与 sidebar.footer.action', 
   const icon = registrations.find((r) => r.options.name === 'settings.section.icon')
   assert.ok(icon)
   assert.equal(icon.options.id, 'fusion-companion')
+
+  const main = registrations.find((r) => r.options.name === 'main')
+  assert.ok(main)
+  assert.equal(main.options.key, 'fusion-companion')
+
+  const panel = registrations.find((r) => r.options.name === 'sidebar.panellist')
+  assert.ok(panel)
+  assert.equal(panel.options.id, 'fusion-companion')
+  assert.equal(panel.options.label(), 'sidebar.label')
 
   const sidebar = registrations.find((r) => r.options.name === 'sidebar.footer.action')
   assert.ok(sidebar)

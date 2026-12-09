@@ -12,7 +12,7 @@
 | 默认人设 | `core/persona/presets/blue-fat-fish.md` 压缩版；可被 `personaText` 覆盖 | ✅ 完成，人设测试通过 |
 | 工具注册表 | 跨端同名同义，DSH/NapCat/SnowLuma 三侧调度打通 | ✅ 完成 |
 | DSH 主端 | `apply(ctx)` 挂载工具/注入/路由/事件；cordis patch；面板客户端 | ✅ 骨架完成，契约对齐上游 |
-| DSH 客户端 UI | 设置页 `label` + `settings.section.icon`；左侧边栏 `sidebar.footer.action` 入口 + 浮层面板 | ✅ 注册测试通过；待真机视觉验收 |
+| DSH 客户端 UI | 设置页 `label` + `settings.section.icon`；左侧导航 `sidebar.panellist` 入口 + `main` 面板；底部快捷浮层 | ✅ 注册测试通过；待真机视觉验收 |
 | Android DSH Go | `hosts/dshgo` 复用 DSH Host + `dshGo` 状态条/原生面板 | ✅ 官方 plugin-kit `check --load` 通过；待真机 |
 | Bilibili 直播通道 | 直播间 WebSocket、zlib/brotli、DANMU_MSG、默认只读 + 限流回显 | ✅ 协议测试通过；待真实房间/Cookie |
 | AstrBot 端 | Star 壳 + HTTP 桥接 + 本地降级；按 4.24.2+ API 重写（event_message_type/is_private_chat/on_llm_request） | ✅ 代码完成，待真机验证 |

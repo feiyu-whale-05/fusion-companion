@@ -27,6 +27,8 @@ window.__ModuleLoader__.load({
       'panel.tools': '工具',
       'panel.distance': '距离',
       'panel.hint': '身体、记忆与心情来自同一个内核。',
+      'panel.back': '返回对话',
+      'panel.subtitle': '跨宿主内核快照',
     }
     const en = {
       'settings.label': 'Fusion Companion',
@@ -39,6 +41,8 @@ window.__ModuleLoader__.load({
       'panel.tools': 'Tools',
       'panel.distance': 'Distance',
       'panel.hint': 'Body, memory and mood share one kernel.',
+      'panel.back': 'Back to chat',
+      'panel.subtitle': 'Cross-host kernel snapshot',
     }
 
     async function asJson(res) {
@@ -111,6 +115,33 @@ window.__ModuleLoader__.load({
         h('h2', { style: { margin: '0 0 6px', fontSize: 20 } }, t('settings.label')),
         h(SnapshotBody, { state, error, t }),
         h('section', { style: { marginTop: 16 } },
+          h('h3', { style: { margin: '0 0 6px', fontSize: 14 } }, t('panel.tools')),
+          h('div', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.6 } },
+            (state?.tools ?? []).join(' · '))))
+    }
+
+    /** 左侧栏「共栖」主面板：从侧栏入口打开。 */
+    function FusionMainPage({ close }) {
+      const t = translate
+      const { state, error } = useSnapshot(true)
+      return h('div', {
+        'data-fusion-main': true,
+        style: { maxWidth: 760, margin: '0 auto', padding: '24px 24px 48px', boxSizing: 'border-box' },
+      },
+        h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 6 } },
+          h('h1', { style: { margin: 0, fontSize: 24, lineHeight: '32px' } }, t('panel.title')),
+          h('button', {
+            type: 'button',
+            onClick: () => close?.(),
+            style: {
+              marginLeft: 'auto', border: '1px solid var(--dsw-alias-border-l1)',
+              borderRadius: 8, background: 'transparent', color: 'var(--dsw-alias-label-secondary)',
+              font: 'inherit', fontSize: 12, padding: '6px 10px', cursor: 'pointer',
+            },
+          }, t('panel.back'))),
+        h('p', { style: { margin: '0 0 16px', color: 'var(--dsw-alias-label-tertiary)', fontSize: 12 } }, t('panel.subtitle')),
+        h(SnapshotBody, { state, error, t }),
+        h('section', { style: { marginTop: 20 } },
           h('h3', { style: { margin: '0 0 6px', fontSize: 14 } }, t('panel.tools')),
           h('div', { style: { fontSize: 12, color: 'var(--dsw-alias-label-secondary)', lineHeight: 1.6 } },
             (state?.tools ?? []).join(' · '))))
@@ -194,7 +225,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale'],
+      inject: ['slots', 'locale', 'layout'],
       apply(ctx) {
         ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'fusion-companion: locale')
         translate = ctx.locale.bind(NS)
@@ -210,6 +241,22 @@ window.__ModuleLoader__.load({
         ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
           name: 'settings.section.icon',
           id: 'fusion-companion',
+        }, FusionSectionIcon))
+
+        // 左侧栏全局面板：主面板 + 同一 id 的导航图标/文字。
+        const PANEL_ID = 'fusion-companion'
+        ctx.slots.inject('main', () => ctx.slots.register({
+          name: 'main',
+          key: PANEL_ID,
+          locale: NS,
+          inject: () => ({ close: () => ctx.layout.selectPanel(null) }),
+        }, FusionMainPage))
+        ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
+          name: 'sidebar.panellist',
+          id: PANEL_ID,
+          order: 30,
+          locale: NS,
+          label: () => ctx.locale.bind(NS)('sidebar.label'),
         }, FusionSectionIcon))
 
         // 左侧边栏底部入口；宽栏显示「共栖」，收起栏只显示鲸鱼图标。

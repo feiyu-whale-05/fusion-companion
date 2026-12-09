@@ -9,6 +9,7 @@
 | [DSHGO.md](DSHGO.md) | Android DSH Go：原生状态条/面板、安装、降级 |
 | [BILIBILI.md](BILIBILI.md) | B 站直播弹幕：协议、配置、鱼灾背景与安全边界 |
 | [PERSONA.md](PERSONA.md) | 默认蓝色大肥鱼人设：来源、压缩范围、覆盖方式 |
+| [design/plugin-panel.html](design/plugin-panel.html) | 共栖插件面板高保真 HTML 设计稿（左侧导航入口 + 主面板） |
 | [STATE-SERVICE.md](STATE-SERVICE.md) | 跨端共享状态：协议、鉴权、VPN 示例、限制 |
 | [CONFIG.md](CONFIG.md) | 配置文件位置、modules/inject/hosts/stateService 字段 |
 | [DATA.md](DATA.md) | 状态目录、字段、存档纪律、时间补推 |

@@ -206,6 +206,7 @@ upstream/            12 仓溯源与许可证
 | 在 Android DSH Go 里用 | [docs/DSHGO.md](docs/DSHGO.md) |
 | 接 B 站直播弹幕 | [docs/BILIBILI.md](docs/BILIBILI.md) |
 | 改/换默认人设 | [docs/PERSONA.md](docs/PERSONA.md) |
+| 看插件面板设计稿 | [docs/design/plugin-panel.html](docs/design/plugin-panel.html) |
 | 多端共享状态 | [docs/STATE-SERVICE.md](docs/STATE-SERVICE.md) |
 | 改代码 / 看契约 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | 查配置字段 | [docs/CONFIG.md](docs/CONFIG.md) |

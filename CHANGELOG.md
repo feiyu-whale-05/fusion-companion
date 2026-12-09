@@ -41,6 +41,7 @@
 - iOS：补 `locale`/`icon` 导出，工具 `render` 同样改为块数组。
 - 所有插件图标统一为新的蓝色鲸鱼娘 PNG：DSH / iOS / DSH Go 包图标、AstrBot `logo.png`、客户端设置/侧栏内联图标。
 - DSH 工具输出 `render` 改为返回 `[{type:"text",...}]` 块数组，避免 0.2.x 的 `content.some` 崩溃。
+- DSH 插件面板高保真 HTML 设计稿：左侧「共栖」入口、主面板、记忆/工具/设置 Tab、响应式窄栏。
 - DSH 客户端：设置页导航补 `label` + `settings.section.icon`，修复 iOS/设置页按钮文字空白；左侧导航新增 `sidebar.panellist`「共栖」入口 + `main` 主面板，保留底部 `sidebar.footer.action` 快捷浮层。
 - 新增 Bilibili 直播弹幕通道：WebSocket 认证/心跳/zlib+brotli/DANMU，默认只读，`--echo` 限流。
 - 新增默认蓝色大肥鱼人设 preset（压缩版，可覆盖）。

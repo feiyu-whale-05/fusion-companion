@@ -8,14 +8,16 @@
   "license": "MIT",
   "exports": {
     ".": "./index.js",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./icon": "./icon.png"
   },
   "files": [
     "index.js",
     "view.js",
     "panel.json",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "icon.png"
   ],
   "dsh": {
     "bundle": {
@@ -61,5 +63,6 @@
         }
       ]
     }
-  }
+  },
+  "icon": "./icon.png"
 }

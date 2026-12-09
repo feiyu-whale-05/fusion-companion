@@ -17,7 +17,7 @@
   "exports": {
     ".": "./index.mjs",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg",
+    "./icon": "./icon.png",
     "./package.json": "./package.json"
   },
   "files": [
@@ -26,6 +26,7 @@
     "ios.patch.yml",
     "README.md",
     "locale/*.json",
-    "icon.svg"
-  ]
+    "icon.png"
+  ],
+  "icon": "./icon.png"
 }

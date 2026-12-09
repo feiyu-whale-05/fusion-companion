@@ -14,6 +14,7 @@ test('DSH client 注册 settings.section label/icon 与 sidebar.footer.action', 
   new Function('window', code)(window)
 
   assert.equal(definition.id, 'fusion-companion')
+  assert.match(code, /data:image\/png;base64,/)
 
   const registrations = []
   const React = {

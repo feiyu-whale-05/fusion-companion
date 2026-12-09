@@ -69,4 +69,9 @@ test('DSH client 注册 settings label/icon、sidebar.panellist/main 与 footer'
   const sidebar = registrations.find((r) => r.options.name === 'sidebar.footer.action')
   assert.ok(sidebar)
   assert.equal(sidebar.options.id, 'fusion-companion')
+
+  // Light render smoke: components should not throw with initial empty state.
+  for (const registration of [section, main, panel, sidebar, icon]) {
+    assert.doesNotThrow(() => registration.component({ close: () => {}, wide: true, size: 16, active: false }))
+  }
 })

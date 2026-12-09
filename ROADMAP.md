@@ -17,6 +17,7 @@
 - [x] AstrBot / SnowLuma 切 `/v1/events`（eventId 已用；`baseRev` 重放待补）。
 - [ ] **reach 广播**：服务端按设备路由 `reach:deliver`，避免多端重复开口。
 - [x] iOS 队列持久化（`state-client/*.queue.json`）；前台补推/断网重连已验证，后台恢复待真机。
+- [x] DSH 客户端 UI：设置页 label/icon、左侧边栏入口 + 浮层面板（注册测试通过）。
 - [ ] **DSH / DSH Go 真机联调**：真实 profile 里的 `tools.register`、`systemPrompt.context`、Web 路由签名；DSH Go 原生面板。
 - [ ] **vendor 引擎接线**：先接 `soma` / `zones`，再扩到 ledger / evolving / palace。
 - [x] 安全审计首批：`trustProxy`/Origin/Content-Type、health 脱敏、配置脱敏/白名单、deviceId 清洗、LICENSE 纯 MIT。

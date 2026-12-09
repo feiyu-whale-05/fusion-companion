@@ -61,7 +61,8 @@ export function apply(ctx) {
         name: def.name,
         description: def.description,
         parameters: def.parameters,
-        output: { schema: { type: 'string' }, render: (_a, v) => String(v ?? '') },
+        // DSH 0.2.x 的 render 返回值直接进消息 content，必须是块数组；字符串会让 content.some 崩。
+        output: { schema: { type: 'string' }, render: (_a, v) => [{ type: 'text', text: String(v ?? '') }] },
         async execute(args) {
           const result = await fusion.tools.dispatch(def.name, args)
           if (result == null) return ''

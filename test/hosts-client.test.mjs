@@ -57,9 +57,11 @@ after(async () => {
   rmSync(tmp, { recursive: true, force: true })
 })
 
-test('两个宿主都注册了 14 个统一工具', () => {
+test('两个宿主都注册了 14 个统一工具，render 返回块数组', () => {
   assert.equal(Object.keys(dshTools).length, 14)
   assert.equal(Object.keys(iosTools).length, 14)
+  assert.deepEqual(dshTools.body_sense.output.render(null, 'ok'), [{ type: 'text', text: 'ok' }])
+  assert.deepEqual(iosTools.body_sense.output.render(null, 'ok'), [{ type: 'text', text: 'ok' }])
 })
 
 test('DSH / iOS 的工具调用都落到远端状态服务', async () => {

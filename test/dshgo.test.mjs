@@ -48,9 +48,10 @@ test('状态条 <= 24 字，且中英切换', () => {
 
 test('假 DSH context 上注册 panel 与 strip，并清理注册', () => {
   const effects = []
+  const tools = []
   const registered = { panel: null, strip: null }
   const ctx = {
-    tools: { register: () => () => {} },
+    tools: { register: (def) => { tools.push(def); return () => {} } },
     webServer: { register: () => () => {} },
     on: () => () => {},
     effect: (fn) => { effects.push(fn()) },
@@ -64,6 +65,7 @@ test('假 DSH context 上注册 panel 与 strip，并清理注册', () => {
   const cleanup = apply(ctx)
   try {
     assert.equal(registered.panel.id, 'fusion-panel')
+    assert.deepEqual(tools[0].output.render(null, 'ok'), [{ type: 'text', text: 'ok' }])
     assert.equal(registered.strip.id, 'fusion-status')
 
     const emitted = []

@@ -61,7 +61,7 @@ export function apply(ctx) {
       name: def.name,
       description: def.description,
       parameters: def.parameters,
-      output: { schema: { type: 'string' }, render: (_a, v) => String(v ?? '') },
+      output: { schema: { type: 'string' }, render: (_a, v) => [{ type: 'text', text: String(v ?? '') }] },
       async execute(args) {
         const result = await fusion.tools.dispatch(def.name, args)
         if (result == null) return ''

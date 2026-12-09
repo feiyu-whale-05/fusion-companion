@@ -102,7 +102,7 @@ DSH、AstrBot、QQ 生态里的陪伴插件，大多各自维护一套身体、�
 
 | 宿主 | 形态 | 状态 |
 |---|---|---|
-| **DSH / DSH Go** | Cordis bundle：工具、注入、Web 路由、事件钩子；Android 版额外带原生状态条/面板 | ✅ DSH 安装实测；DSH Go 入口/原生面板测试通过 |
+| **DSH / DSH Go** | Cordis bundle：工具、注入、Web 路由、事件钩子；设置页入口、左侧边栏面板；Android 版额外带原生状态条/面板 | ✅ DSH 安装实测；UI 注册/DSH Go 面板测试通过 |
 | **AstrBot** | Python Star + HTTP 桥接；不可达时本地心情模块 | ✅ 按 4.24.2+ API 重写；待真机 |
 | **NapCat** | 独立 OneBot v11 进程；可选 HTTP token | ✅ 可启动；默认不回注入 |
 | **SnowLuma** | TypeScript + MCP 工具镜像 | ⚠️ 骨架；SDK 版本待对齐 |
@@ -169,6 +169,7 @@ node --test test/state-service.test.mjs
 node --test test/core-fixes.test.mjs
 node --test test/event-store.test.mjs
 node --test test/hosts-client.test.mjs
+node --test test/client-ui.test.mjs
 node --test test/dshgo.test.mjs
 node --test test/bilibili.test.mjs
 python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'

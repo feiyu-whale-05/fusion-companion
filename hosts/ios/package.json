@@ -13,5 +13,19 @@
   },
   "engines": {
     "node": ">=20"
-  }
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.mjs",
+    "native.mjs",
+    "ios.patch.yml",
+    "README.md",
+    "locale/*.json",
+    "icon.svg"
+  ]
 }

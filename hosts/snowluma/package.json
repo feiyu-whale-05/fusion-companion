@@ -9,9 +9,15 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@snowluma/sdk": "latest"
+    "@snowluma/sdk": "2.4.2"
   },
   "devDependencies": {
-    "typescript": "^5.4"
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "ws": "8.23.2"
+  },
+  "engines": {
+    "node": ">=24.22.1"
   }
 }

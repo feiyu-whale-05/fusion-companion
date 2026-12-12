@@ -22,7 +22,7 @@ import { registerRoutes } from '../dsh/routes.js'
 import { optionalNative } from './native.mjs'
 
 export const name = 'fusion-companion-ios'
-export const inject = ['tools', 'systemPrompt', 'webServer', 'agents', 'timer']
+export const inject = ['tools', 'systemPrompt', 'webServer']
 
 const API_PREFIX = config().hosts?.ios?.apiPrefix ?? '/api/fusion-ios'
 

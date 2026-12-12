@@ -35,6 +35,21 @@ test('启动时截断未写完的尾部记录，后续追加不再粘连', () =>
   }
 })
 
+test('幂等 id 表有上限，长期运行不会无限增长', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fusion-store-ids-'))
+  try {
+    const store = new EventStore(dir, { idLimit: 1000, historyLimit: 20 })
+    store.open()
+    for (let i = 1; i <= 1005; i += 1) store._ingest({ rev: i, id: `e${i}`, type: 'x' })
+    assert.equal(store.ids.size, 1000)
+    assert.equal(store.has('e1'), false)
+    assert.equal(store.has('e1005'), true)
+    store.close()
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
 test('历史上限之外返回 gap 标记', () => {
   const dir = mkdtempSync(join(tmpdir(), 'fusion-store-gap-'))
   try {

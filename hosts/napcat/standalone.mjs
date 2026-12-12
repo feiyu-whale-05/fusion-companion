@@ -58,27 +58,43 @@ async function startHttp() {
     }
     if (req.method === 'POST') {
       let raw = ''
+      let tooLarge = false
       req.setEncoding('utf8')
-      req.on('data', (c) => (raw += c))
+      req.on('data', (c) => {
+        if (tooLarge) return
+        raw += c
+        if (raw.length > 1024 * 1024) {
+          tooLarge = true
+          sendJson(res, 413, { ok: false, error: 'payload-too-large' })
+          req.destroy()
+        }
+      })
       req.on('end', async () => {
+        if (tooLarge || res.headersSent) return
         let body = {}
-        try { body = raw ? JSON.parse(raw) : {} } catch { return sendJson(res, 400, { ok: false }) }
-        const toolMatch = url.pathname.match(/^\/api\/fusion\/tools\/(.+)$/)
-        if (toolMatch) {
-          const result = await fusion.tools.dispatch(decodeURIComponent(toolMatch[1]), body)
-          return sendJson(res, 200, result ?? { ok: false, reason: 'unknown-tool' })
+        try { body = raw ? JSON.parse(raw) : {} } catch { return sendJson(res, 400, { ok: false, error: 'invalid-json' }) }
+        try {
+          const toolMatch = url.pathname.match(/^\/api\/fusion\/tools\/(.+)$/)
+          if (toolMatch) {
+            const result = await fusion.tools.dispatch(decodeURIComponent(toolMatch[1]), body)
+            return sendJson(res, 200, result ?? { ok: false, reason: 'unknown-tool' })
+          }
+          if (url.pathname === '/api/fusion/inbound') {
+            const r = fusion.channel.accept(body)
+            return sendJson(res, 200, { accepted: r.accepted, injection: fusion.injectionText(), mood: fusion.mood.snapshot() })
+          }
+          if (url.pathname === '/api/fusion/mood/judge') {
+            return sendJson(res, 200, fusion.mood.applyJudge(body))
+          }
+          if (url.pathname === '/api/fusion/reach') {
+            return sendJson(res, 200, fusion.reach.schedule(body))
+          }
+          sendJson(res, 404, { ok: false })
+        } catch (err) {
+          // 工具/门面异常只回 500，不能让整个 OneBot 桥进程退出。
+          console.error('[fusion] HTTP 请求失败：', err?.stack || err)
+          if (!res.headersSent) sendJson(res, 500, { ok: false, error: 'internal' })
         }
-        if (url.pathname === '/api/fusion/inbound') {
-          const r = fusion.channel.accept(body)
-          return sendJson(res, 200, { accepted: r.accepted, injection: fusion.injectionText(), mood: fusion.mood.snapshot() })
-        }
-        if (url.pathname === '/api/fusion/mood/judge') {
-          return sendJson(res, 200, fusion.mood.applyJudge(body))
-        }
-        if (url.pathname === '/api/fusion/reach') {
-          return sendJson(res, 200, fusion.reach.schedule(body))
-        }
-        sendJson(res, 404, { ok: false })
       })
       return
     }

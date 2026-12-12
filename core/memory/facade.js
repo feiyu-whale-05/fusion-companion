@@ -38,6 +38,13 @@ export class MemoryFacade {
   load() {
     if (this.state) return this.state
     const { data } = loadJson(this.path, DEFAULTS, SCHEMA)
+    delete data.__repairs
+    // 手改账本也不能把越界分量或空文本带进注入。
+    data.entries = (Array.isArray(data.entries) ? data.entries : [])
+      .filter((n) => n && typeof n.text === 'string' && n.text.trim())
+      .map((n) => ({ ...n, text: n.text.trim(), weight: clampNum(n.weight, 0, 1, 0.5) }))
+    data.thoughts = (Array.isArray(data.thoughts) ? data.thoughts : []).filter((t) => t && typeof t.text === 'string' && t.text.trim())
+    data.wisdoms = (Array.isArray(data.wisdoms) ? data.wisdoms : []).filter((w) => w && typeof w.insight === 'string' && w.insight.trim())
     this.state = data
     return this.state
   }
@@ -52,7 +59,9 @@ export class MemoryFacade {
   /** 写入一条账（显式 remember）。 */
   remember(entry = {}) {
     const s = this.load()
-    const e = memoryEntry({ ...entry, weight: clampNum(entry.weight, 0, 1, 0.5) })
+    const text = String(entry.text ?? '').trim()
+    if (!text) return null
+    const e = memoryEntry({ ...entry, text, weight: clampNum(entry.weight, 0, 1, 0.5) })
     s.seq += 1
     const node = {
       id: `m${s.seq}`,
@@ -75,11 +84,11 @@ export class MemoryFacade {
   }
 
   /** 按激活度翻账：分量 / 新近 / 契合 / 复现四路信号凸组合。 */
-  recall(query = '', limit = 6) {
+  recall(query = '', limit = 6, { track = true } = {}) {
     const s = this.load()
     const q = String(query || '').trim().toLowerCase()
     const scored = s.entries
-      .filter((n) => n.status !== 'transformed')
+      .filter((n) => n.status !== 'transformed' && typeof n.text === 'string' && n.text.trim())
       .map((n) => {
         const weight = n.weight * 0.4
         const recency = recencyScore(n.createdAt) * 0.25
@@ -89,11 +98,13 @@ export class MemoryFacade {
       })
       .sort((a, b) => b.score - a.score)
       .slice(0, limit)
-    for (const { node } of scored) {
-      node.recallCount += 1
-      node.lastRecalledAt = Date.now()
+    if (track) {
+      for (const { node } of scored) {
+        node.recallCount += 1
+        node.lastRecalledAt = Date.now()
+      }
+      this.save()
     }
-    this.save()
     return scored.map((x) => ({ ...x.node, score: Number(x.score.toFixed(3)) }))
   }
 
@@ -137,7 +148,7 @@ export class MemoryFacade {
     const s = this.load()
     if (s.enabled === false) return []
     const lines = []
-    const top = this.recall('', 3)
+    const top = this.recall('', 3, { track: false })
     if (top.length) {
       lines.push('【我记得的】')
       for (const n of top) lines.push(`· ${n.text}`)
@@ -162,13 +173,13 @@ export class MemoryFacade {
           },
           required: ['text'],
         },
-        execute: (a) => this.remember(a),
+        execute: (a) => this.remember(a) ?? { ok: false, error: 'text-required' },
       },
       {
         name: 'memory_recall',
         description: '按激活度翻旧账：分量、新近、契合、复现四路信号。',
         parameters: { type: 'object', properties: { query: { type: 'string' }, limit: { type: 'number' } } },
-        execute: (a) => this.recall(a?.query, a?.limit ?? 6),
+        execute: (a) => this.recall(a?.query, Math.max(1, Math.min(50, Number(a?.limit) || 6))),
       },
       {
         name: 'memory_narrate',

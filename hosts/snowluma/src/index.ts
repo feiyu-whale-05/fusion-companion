@@ -30,7 +30,9 @@ export const plugin: SnowLumaPlugin = {
         atMe: event.atMe,
         whisper: !event.groupId,
       })
-      if (accepted.injection) {
+      // 注入文本可能含身体/记忆私密内容；默认只喂内核，不直接回群。
+      // 联调时才显式打开 FUSION_SNOWLUMA_ECHO=1。
+      if (accepted.injection && process.env.FUSION_SNOWLUMA_ECHO === '1') {
         await event.reply(accepted.injection)
       }
     })

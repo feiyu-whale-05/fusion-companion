@@ -8,7 +8,7 @@
  *
  * 它不处理 VPN：serverUrl 填 WireGuard/Tailscale/反代给的地址即可。
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
@@ -80,10 +80,11 @@ export class StateClient {
   saveCache() {
     if (!this.cachePath) return
     try {
-      mkdirSync(dirname(this.cachePath), { recursive: true })
+      mkdirSync(dirname(this.cachePath), { recursive: true, mode: 0o700 })
       const tmp = this.cachePath + '.tmp'
-      writeFileSync(tmp, JSON.stringify(this.cache, null, 2), 'utf8')
+      writeFileSync(tmp, JSON.stringify(this.cache, null, 2), { encoding: 'utf8', mode: 0o600 })
       renameSync(tmp, this.cachePath)
+      try { chmodSync(this.cachePath, 0o600) } catch { /* 移动端可能不支持 */ }
     } catch {
       // 缓存写失败不阻塞主链路。
     }
@@ -103,10 +104,11 @@ export class StateClient {
   saveQueue() {
     if (!this.queuePath) return
     try {
-      mkdirSync(dirname(this.queuePath), { recursive: true })
+      mkdirSync(dirname(this.queuePath), { recursive: true, mode: 0o700 })
       const tmp = this.queuePath + '.tmp'
-      writeFileSync(tmp, JSON.stringify(this.queue, null, 2), 'utf8')
+      writeFileSync(tmp, JSON.stringify(this.queue, null, 2), { encoding: 'utf8', mode: 0o600 })
       renameSync(tmp, this.queuePath)
+      try { chmodSync(this.queuePath, 0o600) } catch { /* 移动端可能不支持 */ }
     } catch {
       // 队列写失败不影响主链路；事件仍在内存里。
     }

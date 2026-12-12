@@ -51,6 +51,7 @@ export function saveJson(path, data) {
     const bak1 = path + '.bak'
     if (existsSync(bak1)) copyFileSync(bak1, bak2)
     copyFileSync(path, bak1)
+    try { chmodSync(bak1, 0o600); if (existsSync(bak2)) chmodSync(bak2, 0o600) } catch { /* 某些文件系统不支持 */ }
   }
   const tmp = path + '.tmp'
   writeFileSync(tmp, JSON.stringify(data, null, 2), { encoding: 'utf8', mode: 0o600 })

@@ -53,6 +53,7 @@ export class ReachFacade {
     if (!ro.promise && s.poolCount >= maxPerDay) return { ok: false, reason: 'pool-exhausted' }
     if (!ro.promise) s.poolCount += 1
     s.queue.push(ro)
+    if (s.queue.length > 200) s.queue.splice(0, s.queue.length - 200)
     this.save()
     this.bus?.emit('reach:schedule', ro)
     return { ok: true, item: ro }
@@ -62,10 +63,15 @@ export class ReachFacade {
   due(now = Date.now(), sessionId = null) {
     const s = this.load()
     if (inQuietHours(now, this.cfg()?.quietHours ?? [s.quietStart, s.quietEnd])) return []
-    const matches = (q) => q.dueAt <= now && (sessionId == null || q.sessionId === sessionId)
-    const due = s.queue.filter(matches)
-    s.queue = s.queue.filter((q) => !matches(q))
-    this.save()
+    const maxAge = Math.max(60_000, Number(this.cfg()?.maxAgeMs) || 24 * 60 * 60 * 1000)
+    const isExpired = (q) => Number(q.dueAt) < now - maxAge
+    const matches = (q) => q.dueAt <= now
+      && (sessionId == null || q.sessionId === sessionId || q.sessionId === 'default')
+    const due = s.queue.filter((q) => !isExpired(q) && matches(q))
+    const expired = s.queue.filter(isExpired).length
+    s.queue = s.queue.filter((q) => !isExpired(q) && !matches(q))
+    if (due.length || expired) this.save()
+    if (expired) console.warn(`[fusion] reach 丢弃 ${expired} 条过期留话`)
     return due
   }
 

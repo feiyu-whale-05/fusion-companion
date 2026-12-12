@@ -19,7 +19,7 @@
  */
 import { moduleConfig } from '../common/config.js'
 import { moduleFile } from '../common/paths.js'
-import { loadJson, saveJson } from '../common/store.js'
+import { loadJson, saveJson, clampNum } from '../common/store.js'
 import { advanceWindow } from '../common/clock.js'
 import { bodyEvent } from '../common/events.js'
 
@@ -47,11 +47,14 @@ export class BodyFacade {
   load() {
     if (this.state) return this.state
     const { data, repairs } = loadJson(this.path, DEFAULTS, SCHEMA)
+    data.libido = clampNum(data.libido, 0, 100, 12)
+    data.dims = Object.fromEntries(Object.entries(DEFAULTS.dims).map(([k, fallback]) => [k, clampNum(data.dims?.[k], 0, 100, fallback)]))
+    data.vitals = Object.fromEntries(Object.entries(DEFAULTS.vitals).map(([k, fallback]) => [k, clampNum(data.vitals?.[k], 0, 100, fallback)]))
     this.state = data
+    this.repairs = repairs
     const { deltaMs } = advanceWindow(data.lastAt)
     // 补推钩子：各适配器按时间差自己退；内置基线这里只记窗口。
     for (const a of this.adapters) a.onAdvance?.(deltaMs)
-    if (repairs.length) this.state.__repairs = repairs
     return this.state
   }
 
@@ -106,10 +109,30 @@ export class BodyFacade {
   applyBodyEvent(ev) {
     const s = this.load()
     if (s.enabled === false) return '身体关着，这一下不算。'
+    const amount = clampNum(ev.intensity, 0, 100, 50) / 100
     // 距离事件在门面层落账（与 body_distance 工具同口径）。
     if (ev.type === 'distance') {
       const next = ev.event === '走开' ? '隐没' : ev.event
       if (next) s.distance = next
+    }
+    // 无 vendor adapter 时也保留最小生理后果；adapter 存在时再叠加其细节。
+    if (ev.type === 'touch') {
+      const strength = clampNum(ev.strength, 0, 1, 0.5)
+      s.dims.敏感 = clampNum(s.dims.敏感 + strength * 6, 0, 100, s.dims.敏感)
+      s.dims.放松 = clampNum(s.dims.放松 - strength * 3, 0, 100, s.dims.放松)
+      s.vitals.warmth = clampNum(s.vitals.warmth + strength * 8, 0, 100, s.vitals.warmth)
+      s.lastTouchAt = Date.now()
+    }
+    if (ev.type === 'emotion-mark') {
+      const table = {
+        joy: { 亲密: 2, 放松: 3, 信任: 1 }, anger: { 警觉: 5, 信任: -3, 放松: -4 },
+        sadness: { 疲惫: 4, 放松: -3, 亲密: -1 }, fear: { 警觉: 6, 自制: -3 },
+        surprise: { 敏感: 4, 警觉: 3 }, disgust: { 警觉: 4, 亲密: -3 },
+      }
+      for (const [k, v] of Object.entries(table[ev.kindId] || {})) {
+        s.dims[k] = clampNum(s.dims[k] + v * amount, 0, 100, s.dims[k])
+      }
+      s.moodMark = { kindId: ev.kindId ?? 'calm', intensity: clampNum(ev.intensity, 0, 100, 50), why: ev.why ?? '', at: Date.now() }
     }
     const replies = []
     for (const a of this.adapters) {

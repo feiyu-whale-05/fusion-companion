@@ -38,6 +38,10 @@ export class MoodFacade {
   load() {
     if (this.state) return this.state
     const { data } = loadJson(this.path, DEFAULTS, SCHEMA)
+    delete data.__repairs
+    data.mood = clampNum(data.mood, 0, 100, 70)
+    data.dims = Object.fromEntries(DIMS.map((d) => [d, clampNum(data.dims?.[d], 0, 100, 20)]))
+    data.timeline = (Array.isArray(data.timeline) ? data.timeline : []).slice(-200)
     this.state = data
     return this.state
   }
@@ -59,22 +63,22 @@ export class MoodFacade {
     const confident = (judge.confidence ?? 1) >= floor
     const entry = {
       at: Date.now(),
-      delta: Number(judge.delta) || 0,
-      dims: judge.dims ?? {},
+      delta: Number.isFinite(Number(judge.delta)) ? Number(judge.delta) : 0,
+      dims: judge.dims && typeof judge.dims === 'object' && !Array.isArray(judge.dims) ? judge.dims : {},
       why: judge.why ?? '',
-      confidence: judge.confidence ?? 1,
+      confidence: Number.isFinite(Number(judge.confidence)) ? Number(judge.confidence) : 1,
       announced: false,
       confident,
     }
     s.mood = clampNum(s.mood + entry.delta, 0, 100, 70)
     for (const [k, v] of Object.entries(entry.dims)) {
-      if (k in s.dims) s.dims[k] = clampNum(s.dims[k] + Number(v) || 0, 0, 100, s.dims[k])
+      if (k in s.dims) s.dims[k] = clampNum(s.dims[k] + (Number(v) || 0), 0, 100, s.dims[k])
     }
     s.timeline.push(entry)
     if (s.timeline.length > 200) s.timeline.splice(0, s.timeline.length - 200)
 
     // 一次变化只说一次：同一份判定进了历史就不重复念；没底的不进嘴。
-    const key = `${entry.at}:${entry.delta}:${entry.why}`
+    const key = `${entry.delta}:${entry.why}:${JSON.stringify(entry.dims)}`
     if (confident && this.cfg()?.modelJudge?.announceOnce !== false && key !== s.lastAnnouncedKey) {
       entry.announced = true
       s.lastAnnouncedKey = key

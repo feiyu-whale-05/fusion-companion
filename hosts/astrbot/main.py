@@ -80,11 +80,9 @@ class FusionCompanion(Star):
             # 不在 on_message 里直接回 QQ；留给本轮 LLM 请求的用户提示末尾。
             self._injections[event.session_id] = injection
 
-        # 一轮结束后交心情判定；这里只递上下文，判定口径在内核侧
-        await asyncio.to_thread(
-            self.bridge.apply_judge,
-            {"source": "user", "userText": text, "confidence": 1.0},
-        )
+        # 一轮结束后交心情判定。没有模型判官时用极轻的本地语气兜底；
+        # 接上真正的模型判定后，替换这里即可，内核仍走同一个 applyJudge。
+        await asyncio.to_thread(self.bridge.apply_judge, self._local_judge(text))
 
     # ---------- 注入到 LLM 请求（不改 system_prompt） ----------
     @filter.on_llm_request()
@@ -102,6 +100,21 @@ class FusionCompanion(Star):
         event.set_result(event.plain_result(str(snap)[:500]))
 
     # ---------- 工具 ----------
+    @staticmethod
+    def _local_judge(text: str) -> dict:
+        positive = ("开心", "喜欢", "可爱", "谢谢", "抱", "亲", "夸", "好棒", "爱")
+        negative = ("生气", "讨厌", "滚", "烦", "难过", "哭", "笨", "坏", "恨")
+        pos = sum(1 for word in positive if word in text)
+        neg = sum(1 for word in negative if word in text)
+        delta = max(-9, min(9, (pos - neg) * 3))
+        dims = {}
+        if delta > 0:
+            dims = {"happy": 2, "sweet": 1}
+        elif delta < 0:
+            dims = {"sad": 2, "worry": 1}
+        return {"source": "user", "userText": text[:80], "delta": delta, "dims": dims,
+                "why": "对话语气", "confidence": 0.55}
+
     @staticmethod
     def _event_text(event: AstrMessageEvent) -> str:
         try:

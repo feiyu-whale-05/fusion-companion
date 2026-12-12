@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/feiyu-whale-05/fusion-companion/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-yellow.svg"></a>
+  <a href="LICENSE"><img alt="License: MIT + upstream" src="https://img.shields.io/badge/License-MIT%20%2B%20upstream-yellow.svg"></a>
   <a href="https://feiyu-whale-05.github.io/fusion-companion/"><img alt="Pages" src="https://img.shields.io/badge/Pages-online-5eead4.svg"></a>
 </p>
 

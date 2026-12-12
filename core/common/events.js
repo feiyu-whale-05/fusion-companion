@@ -28,6 +28,8 @@ export function bodyEvent(opts = {}) {
     type: opts.type ?? 'touch', // touch | thermal | vitals | rhythm | organ | emotion-mark
     zone: opts.zone ?? '',
     action: opts.action ?? '',
+    kindId: opts.kindId ?? '',
+    why: opts.why ?? '',
     direction: opts.direction ?? '',
     strength: opts.strength ?? 0.5, // 0..1
     speed: opts.speed ?? 0.5,

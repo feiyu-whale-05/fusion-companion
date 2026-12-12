@@ -39,6 +39,7 @@
 - NapCat：`--port 0` 生效；默认不回注入（需 `--echo`）；畸形 Host 返回 400；HTTP 面支持 `--http-token`，并校验 JSON/Origin。
 - 安装器：DSH/NapCat/iOS 改为复制完整包根 + 入口 import 冒烟；修复 BASH_SOURCE 守卫与 bash 数组依赖。
 - iOS：补 `locale`/`icon` 导出，工具 `render` 同样改为块数组。
+- 审计修复批次：NapCat HTTP 异常兜底、坏配置回退/留档、memory 空文本/召回写放大、mood 去重、body_feel 最小后果、reach 过期/投递、状态快照远程脱敏、配置/缓存 0600、CI 全量门禁。
 - 所有插件图标统一为新的蓝色鲸鱼娘 PNG：DSH / iOS / DSH Go 包图标、AstrBot `logo.png`、客户端设置/侧栏内联图标。
 - DSH 工具输出 `render` 改为返回 `[{type:"text",...}]` 块数组，避免 0.2.x 的 `content.some` 崩溃。
 - DSH 插件面板高保真 HTML 设计稿：左侧「共栖」入口、主面板、记忆/工具 Tab、响应式窄栏；设置页拆成独立的 `settings-panel.html`。

@@ -11,15 +11,16 @@
  */
 import {
   appendFileSync, closeSync, existsSync, fsyncSync, mkdirSync, openSync,
-  readFileSync, renameSync, truncateSync, writeFileSync, writeSync,
+  readFileSync, renameSync, truncateSync, writeFileSync, writeSync, chmodSync,
 } from 'node:fs'
 import { join } from 'node:path'
 
 const HISTORY_LIMIT = 2000
 
 export class EventStore {
-  constructor(dir, { historyLimit = HISTORY_LIMIT } = {}) {
+  constructor(dir, { historyLimit = HISTORY_LIMIT, idLimit = 50_000 } = {}) {
     this.dir = dir
+    this.idLimit = Math.max(1000, Number(idLimit) || 50_000)
     this.eventsPath = join(dir, 'events.jsonl')
     this.metaPath = join(dir, 'meta.json')
     this.rev = 0
@@ -55,7 +56,8 @@ export class EventStore {
       // meta 缺失/损坏时以 events.jsonl 的最后一行为准。
     }
 
-    this.fd = openSync(this.eventsPath, 'a')
+    this.fd = openSync(this.eventsPath, 'a', 0o600)
+    try { chmodSync(this.eventsPath, 0o600) } catch { /* 某些文件系统不支持 */ }
     this._writeMeta()
     return this
   }
@@ -89,7 +91,13 @@ export class EventStore {
 
   _ingest(rec) {
     if (!rec || typeof rec !== 'object') return
-    if (rec.id) this.ids.set(String(rec.id), Number(rec.rev) || 0)
+    if (rec.id) {
+      this.ids.set(String(rec.id), Number(rec.rev) || 0)
+      while (this.ids.size > this.idLimit) {
+        const oldest = this.ids.keys().next().value
+        this.ids.delete(oldest)
+      }
+    }
     if (Number.isFinite(rec.rev) && rec.rev > this.rev) this.rev = rec.rev
     this.history.push(rec)
     while (this.history.length > this.historyLimit) {
@@ -123,8 +131,9 @@ export class EventStore {
 
   _writeMeta() {
     const tmp = this.metaPath + '.tmp'
-    writeFileSync(tmp, JSON.stringify({ rev: this.rev, updatedAt: Date.now() }, null, 2), 'utf8')
+    writeFileSync(tmp, JSON.stringify({ rev: this.rev, updatedAt: Date.now() }, null, 2), { encoding: 'utf8', mode: 0o600 })
     renameSync(tmp, this.metaPath)
+    try { chmodSync(this.metaPath, 0o600) } catch { /* 某些文件系统不支持 */ }
   }
 
   since(rev) {

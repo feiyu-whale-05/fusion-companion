@@ -6,7 +6,9 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+import { dirname, join } from 'node:path'
 
 import { createContext } from '../core/context.js'
 
@@ -78,4 +80,23 @@ test('快照聚合各门面状态与工具名', () => {
 test('主动触达：承诺话不占唤醒池，静默窗不外递', () => {
   const r = fusion.reach.schedule({ sessionId: 't', text: '想跟你说句话', dueAt: Date.now(), promise: true })
   assert.equal(r.ok, true)
+})
+
+test('全量 Node + AstrBot 测试', () => {
+    const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+    const files = [
+      'state-service.test.mjs', 'core-fixes.test.mjs', 'client-ui.test.mjs',
+      'dsh-routes.test.mjs', 'dshgo.test.mjs', 'bilibili.test.mjs',
+      'event-store.test.mjs', 'hosts-client.test.mjs', 'napcat-http.test.mjs',
+    ]
+    for (const file of files) {
+      const result = spawnSync(process.execPath, ['--test', join(root, 'test', file)], {
+        cwd: root, encoding: 'utf8', env: { ...process.env, CI: '' },
+      })
+      assert.equal(result.status, 0, `${file}\n${result.stdout || ''}${result.stderr || ''}`)
+    }
+    const py = spawnSync('python3', ['-m', 'unittest', 'discover', '-s', 'test', '-p', 'astrbot_bridge_test.py'], {
+      cwd: root, encoding: 'utf8',
+    })
+  assert.equal(py.status, 0, `AstrBot bridge\n${py.stdout || ''}${py.stderr || ''}`)
 })

@@ -10,13 +10,14 @@
  *  - local / server：进程内 FusionContext，本地 JSON 账本（默认）
  *  - client：工具/入站/心情都发到远端 fusion-state；本地只留缓存与 fallback schema
  */
+import { randomUUID } from 'node:crypto'
 import { createContext } from '../../core/context.js'
 import { config } from '../../core/common/config.js'
 import { moduleFile } from '../../core/common/paths.js'
 import { StateClient, createRemoteFusion } from '../../core/state/client.mjs'
 import { registerRoutes } from './routes.js'
 
-export const inject = ['tools', 'systemPrompt', 'webServer', 'agents', 'llm', 'timer']
+export const inject = ['tools', 'systemPrompt', 'webServer']
 export const name = 'fusion-companion'
 
 /** 同一进程内让 dsh-go 等变体拿到本插件创建的 FusionContext。 */
@@ -51,6 +52,27 @@ export function apply(ctx) {
   }
 
   fusionContexts.set(ctx, fusion)
+  let activeAgent = null
+
+  // 主动触达：DSH 端把到点的留话作为 followup 注入当前 agent（没有就只记日志）。
+  if (fusion.bus?.on) {
+    fusion.bus.on('reach:deliver', (item) => {
+      if (!activeAgent?.followup) {
+        console.warn(`[fusion] 主动留话到点但当前没有可投递的 agent：${item?.text ?? ''}`)
+        return
+      }
+      try {
+        activeAgent.followup({
+          id: randomUUID(),
+          role: 'user',
+          content: [{ type: 'text', text: `【主动】${item.text}` }],
+          source: { kind: 'fusion-reach' },
+        })
+      } catch (err) {
+        console.warn(`[fusion] 主动留话投递失败：${err?.message ?? err}`)
+      }
+    })
+  }
 
   // 1. 统一工具表 → DSH 工具注册
   // 兼容 dsh-go plugin-kit 的最小测试宿主：它只提供 dshGo 服务，没有 tools。
@@ -74,6 +96,7 @@ export function apply(ctx) {
 
   // 2. 系统提示注入：按分段 order 挂 context，保前缀缓存（不改 system prompt 本身）
   ctx.on?.('agent/created', ({ agent }) => {
+    if (agent) activeAgent = agent
     if (!agent?.ctx?.systemPrompt) return
     for (const section of fusion.composeInjection()) {
       agent.ctx.systemPrompt.context({
@@ -83,6 +106,10 @@ export function apply(ctx) {
         interpolate: false,
       })
     }
+  })
+
+  ctx.on?.('agent/disposed', ({ agent }) => {
+    if (activeAgent === agent) activeAgent = null
   })
 
   // 3. Web 路由：面板快照 / 配置读写

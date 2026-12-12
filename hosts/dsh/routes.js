@@ -5,6 +5,7 @@
  * 安全边界：GET 脱敏 token；POST 只接受 JSON、只允许已知顶层键、做同源检查。
  */
 import { config, saveOverride } from '../../core/common/config.js'
+import { isIP } from 'node:net'
 
 const ALLOWED_ROOTS = new Set(['modules', 'inject', 'hosts', 'stateService'])
 const MAX_BODY = 1024 * 1024
@@ -15,7 +16,8 @@ export function registerRoutes(ctx, fusion, prefix) {
       kind: 'exact',
       path: `${prefix}/state`,
       handler(req, res) {
-        sendJson(res, 200, fusion.snapshot())
+        const snapshot = fusion.snapshot()
+        sendJson(res, 200, isLoopback(req.socket.remoteAddress) ? snapshot : redactState(snapshot))
       },
     },
     {
@@ -63,6 +65,22 @@ export function redactConfig(input) {
   if (out.modules?.memory?.externalService) out.modules.memory.externalService.token = ''
   if (out.modules?.channel?.onebot) out.modules.channel.onebot.accessToken = ''
   return out
+}
+
+export function redactState(input) {
+  const out = structuredClone(input)
+  for (const entry of out.memory?.entries ?? []) entry.text = '[redacted]'
+  for (const thought of out.memory?.thoughts ?? []) thought.text = '[redacted]'
+  for (const wisdom of out.memory?.wisdoms ?? []) wisdom.insight = '[redacted]'
+  if (out.persona) out.persona.personaText = ''
+  return out
+}
+
+function isLoopback(address) {
+  const ip = String(address || '').replace(/^::ffff:/, '')
+  if (ip === '::1' || ip === '127.0.0.1') return true
+  if (isIP(ip) === 4 && ip.startsWith('127.')) return true
+  return false
 }
 
 function validatePatch(patch) {

@@ -185,7 +185,7 @@ python3 -m unittest discover -s test -p 'astrbot_bridge_test.py'
 - ✅ 统一内核、14 工具、宿主骨架；DSH / DSH Go / iOS 安装与入口 import 实测通过。
 - ✅ 状态服务：rev、幂等、409、gap、离线队列、Bearer/CIDR、trustProxy、配置脱敏。
 - ✅ 人设正文注入、reach 日重置/会话过滤、body_dim 零值、mood 默认维度等审计修复。
-- 🚧 12 个上游的源码/接缝已在仓库；`soma` 身体与 `ledger` 激活度已接门面，其余 vendor 仍在 `feat/vendor-wiring` 分支继续。
+- 🚧 12 个上游的源码/接缝已在仓库；`soma`/`feel` 身体与 `ledger` 激活度已接门面，其余 vendor 仍在 `feat/vendor-wiring` 分支继续。
 - ⚠️ B 站真实直播间/Cookie、DSH Go 真机、DSH 面板 slot、AstrBot 真机、iOS 真机、Windows 安装器尚未逐项验证。
 - ⚠️ 许可证是混合的（MIT + AGPL/GPL/自有许可），分发前读 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 

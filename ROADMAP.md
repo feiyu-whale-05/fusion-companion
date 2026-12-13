@@ -19,7 +19,7 @@
 - [x] iOS 队列持久化（`state-client/*.queue.json`）；前台补推/断网重连已验证，后台恢复待真机。
 - [x] DSH 客户端 UI：设置页 label/icon、左侧边栏入口 + 浮层面板（注册测试通过）。
 - [ ] **DSH / DSH Go 真机联调**：真实 profile 里的 `tools.register`、`systemPrompt.context`、Web 路由签名；DSH Go 原生面板。
-- [x] **vendor 首批接线**：`soma` 身体 adapter + shihai ledger 激活度进入门面（`feat/vendor-wiring`）。
+- [x] **vendor 首批接线**：`soma`/`feel` 身体 adapter + shihai ledger 激活度进入门面（`feat/vendor-wiring`）。
 - [ ] **vendor 继续接线**：`zones` / `organs` / `feel` / evolving / palace。
 - [x] 安全审计首批：`trustProxy`/Origin/Content-Type、health 脱敏、配置脱敏/白名单、deviceId 清洗、LICENSE 纯 MIT。
 - [x] AstrBot API 重写：`event_message_type(ALL)`、`is_private_chat`、`is_wake_up`、`on_llm_request` 注入；待真机。

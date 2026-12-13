@@ -27,6 +27,14 @@ test('soma 已接进门面，触摸会推进 vendor 身体', () => {
   assert.ok(fusion.body.injectLines().some((line) => line.includes('[soma]')))
 })
 
+test('feel 已接进门面，情绪会落成体感', () => {
+  fusion.body.applyBodyEvent({ type: 'emotion-mark', kindId: 'sadness', intensity: 90 })
+  const feel = fusion.body.snapshot().adapters.feel
+  assert.ok(feel)
+  assert.ok(feel.sadness > 0)
+  assert.ok(fusion.body.injectLines().some((line) => line.includes('[feel]')))
+})
+
 test('ledger 激活度参与 recall 排序、分数在 0..1', () => {
   fusion.memory.remember({ text: '今天吃了白饭', weight: 0.9 })
   const hits = fusion.memory.recall('白饭', 3)

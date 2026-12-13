@@ -65,7 +65,8 @@ export class SomaAdapter {
   onAdvance(deltaMs) {
     if (!(deltaMs > 500)) return
     try {
-      this.load().step(Math.min(86_400, deltaMs / 1000))
+      // 长时间关机只补最近半小时；soma 是细粒度微分方程，整段补算会卡住宿主启动。
+      this.load().step(Math.min(1800, deltaMs / 1000))
       this.save()
     } catch (err) {
       console.warn(`[fusion] soma 补推失败，保持门面状态：${err?.message || err}`)

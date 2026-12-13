@@ -1,3 +1,4 @@
+- 修复：主面板/设置页在 DSH centerCol 内不滚动，面板根节点改为独立滚动容器。
 # Changelog
 
 本文件记录用户可见的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，

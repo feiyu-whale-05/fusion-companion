@@ -12,6 +12,7 @@ import { config, moduleConfig } from './common/config.js'
 import { ToolRegistry } from './tools/registry.js'
 
 import { BodyFacade } from './body/facade.js'
+import { createBodyAdapters } from './body/adapters/index.js'
 import { MemoryFacade } from './memory/facade.js'
 import { MoodFacade } from './mood/facade.js'
 import { PersonaFacade } from './persona/facade.js'
@@ -27,7 +28,7 @@ export class FusionContext {
     this.host = opts.host ?? 'dsh'
 
     const mc = moduleConfig
-    this.body = new BodyFacade({ bus: this.bus })
+    this.body = new BodyFacade({ bus: this.bus, adapters: createBodyAdapters() })
     this.memory = new MemoryFacade({ bus: this.bus })
     this.mood = new MoodFacade({ bus: this.bus })
     this.persona = new PersonaFacade()

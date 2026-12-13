@@ -17,6 +17,7 @@ import { moduleConfig } from '../common/config.js'
 import { moduleFile } from '../common/paths.js'
 import { loadJson, saveJson, clampNum } from '../common/store.js'
 import { memoryEntry } from '../common/events.js'
+import { activationOf } from './ledger/vendor/core/activation.js'
 
 const SCHEMA = 1
 const DEFAULTS = {
@@ -87,14 +88,21 @@ export class MemoryFacade {
   recall(query = '', limit = 6, { track = true } = {}) {
     const s = this.load()
     const q = String(query || '').trim().toLowerCase()
+    const now = Date.now()
     const scored = s.entries
       .filter((n) => n.status !== 'transformed' && typeof n.text === 'string' && n.text.trim())
       .map((n) => {
-        const weight = n.weight * 0.4
-        const recency = recencyScore(n.createdAt) * 0.25
-        const fit = q && n.text.toLowerCase().includes(q) ? 0.25 : 0
-        const recurrence = Math.min(1, (n.recallCount || 0) * 0.1) * 0.1
-        return { node: n, score: weight + recency + fit + recurrence }
+        // 接线：shihai ledger 的四路激活度（weight / recency / fit / repeat）。
+        // 查询命中仍由门面补一点，避免空 query 时只有时间衰减。
+        let score = 0
+        try {
+          const { activation } = activationOf(n, now, {})
+          score = Number(activation) || 0
+        } catch {
+          score = n.weight * 0.4 + recencyScore(n.createdAt) * 0.25
+        }
+        if (q && n.text.toLowerCase().includes(q)) score += 0.15
+        return { node: n, score: Math.max(0, Math.min(1, score)) }
       })
       .sort((a, b) => b.score - a.score)
       .slice(0, limit)

@@ -87,7 +87,7 @@ test('全量 Node + AstrBot 测试', () => {
     const files = [
       'state-service.test.mjs', 'core-fixes.test.mjs', 'client-ui.test.mjs',
       'dsh-routes.test.mjs', 'dshgo.test.mjs', 'bilibili.test.mjs',
-      'event-store.test.mjs', 'hosts-client.test.mjs', 'napcat-http.test.mjs',
+      'event-store.test.mjs', 'hosts-client.test.mjs', 'napcat-http.test.mjs', 'vendor-wiring.test.mjs',
     ]
     for (const file of files) {
       const result = spawnSync(process.execPath, ['--test', join(root, 'test', file)], {

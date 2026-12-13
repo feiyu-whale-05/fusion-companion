@@ -234,6 +234,7 @@ export class BodyFacade {
         parameters: { type: 'object', properties: {}, required: [] },
         execute: () => {
           this.state = structuredClone(DEFAULTS)
+          for (const a of this.adapters) a.reset?.()
           this.save()
           return '清零了。'
         },

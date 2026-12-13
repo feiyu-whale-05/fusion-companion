@@ -57,6 +57,11 @@ export class SomaAdapter {
 
   onSave() { this.save() }
 
+  reset() {
+    this.soma = null
+    saveJson(this.path, { t: 0, channels: {}, savedAt: Date.now() })
+  }
+
   onAdvance(deltaMs) {
     if (!(deltaMs > 500)) return
     try {

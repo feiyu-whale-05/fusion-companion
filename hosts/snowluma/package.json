@@ -12,7 +12,7 @@
     "@snowluma/sdk": "2.4.2"
   },
   "devDependencies": {
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   },
   "overrides": {
     "ws": "8.23.2"

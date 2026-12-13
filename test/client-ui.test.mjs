@@ -15,6 +15,9 @@ test('DSH client 注册 settings label/icon、sidebar.panellist/main 与 footer'
 
   assert.equal(definition.id, 'fusion-companion')
   assert.match(code, /data:image\/png;base64,/)
+  // 主面板/设置页必须自己成为滚动容器（DSH centerCol 是 overflow:hidden）。
+  assert.match(code, /data-fusion-main[\s\S]{0,700}overflowY: 'auto'/)
+  assert.match(code, /data-fusion-settings[\s\S]{0,300}overflowY: 'auto'/)
 
   const registrations = []
   const React = {

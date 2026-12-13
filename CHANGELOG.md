@@ -39,6 +39,7 @@
 - NapCat：`--port 0` 生效；默认不回注入（需 `--echo`）；畸形 Host 返回 400；HTTP 面支持 `--http-token`，并校验 JSON/Origin。
 - 安装器：DSH/NapCat/iOS 改为复制完整包根 + 入口 import 冒烟；修复 BASH_SOURCE 守卫与 bash 数组依赖。
 - iOS：补 `locale`/`icon` 导出，工具 `render` 同样改为块数组。
+- 修复：主面板/设置页在 DSH centerCol 内不滚动，面板根节点改为独立滚动容器。
 - vendor 首批接线（分支 feat/vendor-wiring）：soma 身体 adapter、feel 体感 adapter、shihai ledger 激活度进入门面。
 - 审计修复批次：NapCat HTTP 异常兜底、坏配置回退/留档、memory 空文本/召回写放大、mood 去重、body_feel 最小后果、reach 过期/投递、状态快照远程脱敏、配置/缓存 0600、CI 全量门禁。
 - 所有插件图标统一为新的蓝色鲸鱼娘 PNG：DSH / iOS / DSH Go 包图标、AstrBot `logo.png`、客户端设置/侧栏内联图标。

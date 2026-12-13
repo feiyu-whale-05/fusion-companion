@@ -235,7 +235,10 @@ window.__ModuleLoader__.load({
       }, [config])
 
       if (error) {
-        return h('div', { 'data-fusion-settings': true },
+        return h('div', { 'data-fusion-settings': true, style: {
+        minHeight: 0, maxHeight: '100%', overflowY: 'auto', overflowX: 'hidden',
+        overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch',
+      } },
           h('h2', { style: { margin: '0 0 6px', fontSize: 20 } }, t('settings.title')),
           h('p', { style: { color: 'var(--dsw-alias-label-tertiary)', fontSize: 12 }, role: 'alert' }, t('settings.error')),
           h('button', { type: 'button', onClick: load, style: btnStyle }, t('settings.reload')))
@@ -273,7 +276,10 @@ window.__ModuleLoader__.load({
         } finally { setSaving(false) }
       }
 
-      return h('div', { 'data-fusion-settings': true },
+      return h('div', { 'data-fusion-settings': true, style: {
+        minHeight: 0, maxHeight: '100%', overflowY: 'auto', overflowX: 'hidden',
+        overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch',
+      } },
         h('div', { style: { display: 'flex', alignItems: 'flex-start', gap: 12 } },
           h('div', null,
             h('h2', { style: { margin: '0 0 5px', fontSize: 20 } }, t('settings.title')),
@@ -365,7 +371,12 @@ window.__ModuleLoader__.load({
           h('i', { style: { display: 'block', width: `${Math.max(0, Math.min(100, value(n)))}%`, height: '100%', borderRadius: 4, background: 'linear-gradient(90deg,#5eead4,#60a5fa)' } })),
         h('b', { style: { textAlign: 'right', fontWeight: 400, color: 'var(--dsw-alias-label-secondary)' } }, String(value(n)))))
 
-      return h('div', { 'data-fusion-main': true, style: { maxWidth: 980, margin: '0 auto', padding: '24px 24px 48px', boxSizing: 'border-box' } },
+      return h('div', { 'data-fusion-main': true, style: {
+        width: '100%', maxWidth: 980, margin: '0 auto', padding: '24px 24px 48px', boxSizing: 'border-box',
+        // DSH 的 centerCol 是 overflow:hidden，主面板自己必须成为滚动容器。
+        flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden',
+        overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch', scrollbarGutter: 'stable',
+      } },
         h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 } },
           h('div', null,
             h('h1', { style: { margin: 0, fontSize: 24, lineHeight: '32px' } }, t('panel.title')),
@@ -469,6 +480,8 @@ window.__ModuleLoader__.load({
             maxWidth: 'calc(100vw - 16px)',
             maxHeight: '60vh',
             overflowY: 'auto',
+            overscrollBehavior: 'contain',
+            WebkitOverflowScrolling: 'touch',
             padding: 12,
             borderRadius: 12,
             border: '1px solid var(--dsw-alias-border-l1)',
